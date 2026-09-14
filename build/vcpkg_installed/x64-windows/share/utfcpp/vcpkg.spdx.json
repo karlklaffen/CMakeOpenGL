@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/utfcpp-x64-windows-4.0.6-4bbc2b05-603d-444e-9c0d-ecfda618cf0f",
-  "name": "utfcpp:x64-windows@4.0.6 2b861b79146451f47141fa78da4f7e1108ee90fe6b8cc403a1f772f3d3c97bbf",
+  "documentNamespace": "https://spdx.org/spdxdocs/utfcpp-x64-windows-4.0.6-bff50674-ff69-4e35-91b2-fc1a9e570282",
+  "name": "utfcpp:x64-windows@4.0.6 d2d8fab7a2356529da6120025301d0f40147917c4af9ffc5db46f838f9c32621",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:02:06Z"
+    "created": "2026-04-30T18:17:51Z"
   },
   "relationships": [
     {
@@ -64,7 +64,7 @@
     {
       "name": "utfcpp:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "2b861b79146451f47141fa78da4f7e1108ee90fe6b8cc403a1f772f3d3c97bbf",
+      "versionInfo": "d2d8fab7a2356529da6120025301d0f40147917c4af9ffc5db46f838f9c32621",
       "downloadLocation": "NONE",
       "licenseConcluded": "BSL-1.0",
       "licenseDeclared": "NOASSERTION",

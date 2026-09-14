@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/glfw3-x64-windows-3.4#1-01e5f0d1-d641-4b71-bff8-9f84d9ee8496",
-  "name": "glfw3:x64-windows@3.4#1 8bea5575c0bc250d8b267e6f6e276b0d221ecaf9ee0cdc4fed4f161f0ace01a7",
+  "documentNamespace": "https://spdx.org/spdxdocs/glfw3-x64-windows-3.4#1-cbe00fe4-aad4-420e-ab6c-6d618bd6b25d",
+  "name": "glfw3:x64-windows@3.4#1 57c1d1a1c7dda88c4fe9f3bc0c4d762d40a4da84dcd9a59c98f749d6bcaf8206",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T07:17:34Z"
+    "created": "2026-04-30T18:23:27Z"
   },
   "relationships": [
     {
@@ -74,7 +74,7 @@
     {
       "name": "glfw3:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "8bea5575c0bc250d8b267e6f6e276b0d221ecaf9ee0cdc4fed4f161f0ace01a7",
+      "versionInfo": "57c1d1a1c7dda88c4fe9f3bc0c4d762d40a4da84dcd9a59c98f749d6bcaf8206",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",

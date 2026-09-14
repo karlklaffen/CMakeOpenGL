@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/glm-x64-windows-1.0.1#3-1aaafa3c-d7cb-44da-a377-b6336f820fe8",
-  "name": "glm:x64-windows@1.0.1#3 00572328b9cae898f95db27783124c4c4f5dfbf9944a1c5b40a59d9183ddf0bf",
+  "documentNamespace": "https://spdx.org/spdxdocs/glm-x64-windows-1.0.1#3-4a80c1a3-b9be-4dee-ad7a-3e54df2df3c2",
+  "name": "glm:x64-windows@1.0.1#3 79a2948af48a560256a38a2e92b7337d2d15eb36a00cc33259670601fa202ea6",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T02:44:16Z"
+    "created": "2026-04-30T18:23:46Z"
   },
   "relationships": [
     {
@@ -84,7 +84,7 @@
     {
       "name": "glm:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "00572328b9cae898f95db27783124c4c4f5dfbf9944a1c5b40a59d9183ddf0bf",
+      "versionInfo": "79a2948af48a560256a38a2e92b7337d2d15eb36a00cc33259670601fa202ea6",
       "downloadLocation": "NONE",
       "licenseConcluded": "MIT",
       "licenseDeclared": "NOASSERTION",

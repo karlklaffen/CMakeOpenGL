@@ -11,16 +11,22 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtx/intersect.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 #include "Lights.h"
 #include "Camera.h"
 #include "Cubemap.h"
 #include "NotCopyable.h"
-#include "EntityComponents.h"
+#include "EntityManager.h"
+#include "Transform.h"
 
 class Scene : public NotCopyable {
 
 public:
+
+	class ModelRenderer {
+		std::string ModelName;
+	};
 
 	enum class LightingType {
 		BLINN_PHONG,
@@ -37,10 +43,12 @@ public:
 		glm::mat4 Transform;
 	};
 
-	Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject>& objects, const std::vector<std::string>& skyboxes);
+	Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject> objects, const std::vector<std::string>& skyboxes);
 
 	Scene(const Scene& original) = default;
 	Scene(Scene&& original) = default;
+
+	//void AddObject(SceneOb)
 
 	// send mat data to model resources
 	bool ConfigureModelMats();
@@ -52,7 +60,7 @@ public:
 	std::vector<Camera>& GetCameras();
 	const std::vector<Camera>& GetCameras() const;
 
-	const std::unordered_map<std::string, SceneObject>& GetObjects() const;
+	const std::unordered_map<std::string, unsigned int>& GetObjects() const;
 
 	const std::vector<PointLight>& GetPointLights() const;
 
@@ -79,9 +87,15 @@ public:
 
 	std::unordered_map<std::string, std::vector<glm::mat4>> GetInstancedModels() const;
 
-private:
+	/*NamedEntityManager& GetObjectManager();
+	const NamedEntityManager& GetObjectManager() const;*/
 
-	//unsigned int GetSelectedModelIndex(InstancePick pick) const;
+	/*template<typename T>
+	void AddComponent(std::string_view name, T obj) {
+		ObjectManager.AddComponent(Objects.at(std::string(name)), obj);
+	}*/
+
+private:
 
 	LightingType LightingMethod;
 
@@ -99,6 +113,6 @@ private:
 	bool Fog;
 	glm::vec3 BackgroundColor; // fog color
 
-	EntityManager ObjectManager;
+	//NamedEntityManager ObjectManager;
 };
 

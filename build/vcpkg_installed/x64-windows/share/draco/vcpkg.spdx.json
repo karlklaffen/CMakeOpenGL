@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/draco-x64-windows-1.5.7-fa690b6b-ba5c-49e4-8a3b-d41ed5c247a0",
-  "name": "draco:x64-windows@1.5.7 74c01b22815a349f5afdf5d7dce4a22fd161d963a5337944cdf6055054cee5bf",
+  "documentNamespace": "https://spdx.org/spdxdocs/draco-x64-windows-1.5.7-db632a0f-ab3d-4573-b9dc-1866785faffe",
+  "name": "draco:x64-windows@1.5.7 ec5debbd5114de11a708396c565bcf0c5138c76cf5ed12598d41a421ec1d0bd0",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:07:10Z"
+    "created": "2026-04-30T18:19:56Z"
   },
   "relationships": [
     {
@@ -114,7 +114,7 @@
     {
       "name": "draco:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "74c01b22815a349f5afdf5d7dce4a22fd161d963a5337944cdf6055054cee5bf",
+      "versionInfo": "ec5debbd5114de11a708396c565bcf0c5138c76cf5ed12598d41a421ec1d0bd0",
       "downloadLocation": "NONE",
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "NOASSERTION",

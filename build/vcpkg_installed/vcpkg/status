@@ -2,7 +2,7 @@ Package: vcpkg-cmake
 Version: 2024-04-23
 Architecture: x64-windows
 Multi-Arch: same
-Abi: f15624e2daab2a5f830fb605723c50cd88e6b172dfe1d24485483e2d4527484e
+Abi: a35ff2a4c123d89bf39088c37d8258ca58e7249a6be8f287666a903c7c5a471b
 Status: install ok installed
 
 Package: zlib
@@ -10,7 +10,7 @@ Version: 1.3.1
 Depends: vcpkg-cmake
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 49bc41d4af52d1ef15a82609324343e4bc94a935211fa4cc1c39e2b9df91da87
+Abi: 75f0953ba69f47c48c2121fb68dab7ba056ab3e96f89241493d974d96d36cf18
 Description: A compression library
 Status: install ok installed
 
@@ -18,7 +18,7 @@ Package: vcpkg-cmake-config
 Version: 2024-05-23
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 6b70a815a9574da7d817848b59ac6372306c6238a5f82c349e0e0168674074de
+Abi: cd830c9a47b30cf118c3cc519d5a94ef1de104236ee93d0b69c0faba2a453411
 Status: install ok installed
 
 Package: utfcpp
@@ -26,7 +26,7 @@ Version: 4.0.6
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 2b861b79146451f47141fa78da4f7e1108ee90fe6b8cc403a1f772f3d3c97bbf
+Abi: d2d8fab7a2356529da6120025301d0f40147917c4af9ffc5db46f838f9c32621
 Description: UTF-8 with C++ in a Portable Way
 Status: install ok installed
 
@@ -35,7 +35,7 @@ Version: 2024-07-29
 Port-Version: 1
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 7eb6f305ef23d783eb633d3dd0d000f4c2b6fc27cb2ed6bab4b3aa2ee82249c6
+Abi: 2f4cbba85c769f51256889d9e8e708c671b2b99b202c2cc94e0e25c3474d00eb
 Description: public domain header-only libraries
 Status: install ok installed
 
@@ -44,7 +44,7 @@ Version: 2025-02-26
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: d7b2ebc6355b5daddc9324e5b3f93ff60f67bdde3d967b35bdcad549cddda352
+Abi: db3582d1e6530095629b03fd95c15ca93e808b41fea4dc07a8a9b1879872a769
 Description: A fast JSON parser/generator for C++ with both SAX/DOM style API <http://rapidjson.org/>
 Status: install ok installed
 
@@ -53,7 +53,7 @@ Version: 1.15
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: d2e9cf09fff9800b36f487a0e99805a934afedab718bd9d7805920f2a3c20ab3
+Abi: 3f7d214ec35ca85089f21e9552dd4b26bc7b97b5f51cd72fe6edbc15086f7021
 Description: Light-weight, simple and fast XML parser for C++ with XPath support
 Status: install ok installed
 
@@ -63,7 +63,7 @@ Port-Version: 13
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: f6accd60a6aa7eb3ad6d9c2059ffc1fa24c3ca8b3c947e1df8c71e72fd8f95d2
+Abi: a4c4d022706d48b12f6598619e158d206862472520ec1f08c787e5d7668c4c54
 Description: The Clipper library performs clipping and offsetting for both lines and polygons. All four boolean clipping operations are supported - intersection, union, difference and exclusive-or. Polygons can be of any shape including self-intersecting polygons.
 Status: install ok installed
 
@@ -72,7 +72,7 @@ Version: 2025-05-29
 Depends: vcpkg-cmake
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 6cace3b60ba963be76c66d21fbbc2e3dac9c260b2b6e8219628eab014671d52b
+Abi: cb82bf137cf0f54416d30ee78ab1238e672545dfa3c7555c05e83a3d6278179b
 Status: install ok installed
 
 Package: minizip
@@ -81,7 +81,7 @@ Port-Version: 1
 Depends: vcpkg-cmake, vcpkg-cmake-config, vcpkg-cmake-get-vars, zlib
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 95e564965de85a589b2412c03af26c51d82b79221782d0b0d8fddcabb5e8f127
+Abi: 4f783b79e8c8130476d9522c1c07ad0a450127182066609f898fe7d1ac831d2e
 Description: Minizip zip file manipulation library
 Status: install ok installed
 
@@ -90,7 +90,7 @@ Version: 0.3.5
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: be101c4abf326449a27729b5b6a1275785d77cf993344def9b0843b170c6f871
+Abi: 0e3e14359a0e33193aa39444df61c4ec33e15ec32cd04119b7e79ede424a8934
 Description: A portable, simple zip library written in C
 Status: install ok installed
 
@@ -100,7 +100,7 @@ Port-Version: 2
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 92abac246dda6609421727d14348a96846d6467856b193d7c4985f83749108f5
+Abi: aaf9753af725d6f9173c1779a000d6e82249b39f32bb8a8e791ca2fb568de943
 Description: Sweep-line algorithm for constrained Delaunay triangulation
 Status: install ok installed
 
@@ -109,7 +109,7 @@ Version: 1.5.7
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 74c01b22815a349f5afdf5d7dce4a22fd161d963a5337944cdf6055054cee5bf
+Abi: ec5debbd5114de11a708396c565bcf0c5138c76cf5ed12598d41a421ec1d0bd0
 Description: A library for compressing and decompressing 3D geometric meshes and point clouds. It is intended to improve the storage and transmission of 3D graphics.
 Status: install ok installed
 
@@ -119,7 +119,7 @@ Port-Version: 1
 Depends: draco, jhasse-poly2tri, kubazip, minizip, polyclipping, pugixml, rapidjson, stb, utfcpp, vcpkg-cmake, vcpkg-cmake-config, zlib
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 7cecfbec689ce690c7ecb36c7f43afe775f3cf7d1f727a6a378cc0809c5f7de3
+Abi: 7c3ea7ea8ec62e82053b3982b9560a578a75706ddf19a0e8b98cad0aba033e56
 Description: The Open Asset import library
 Status: install ok installed
 
@@ -128,7 +128,7 @@ Version: 1.6.50
 Depends: vcpkg-cmake, vcpkg-cmake-config, zlib
 Architecture: x64-windows
 Multi-Arch: same
-Abi: c41870a0dc7a6fc1151ec51daac49ca8444191669e2ba4a63cf66eea2eee9c97
+Abi: 69feed87eadb92f29668fe554c8af62bf4d8a07a5d8e79b5d200899f2bcbe97e
 Description: libpng is a library implementing an interface for reading and writing PNG (Portable Network Graphics) format files
 Status: install ok installed
 
@@ -138,7 +138,7 @@ Port-Version: 6
 Depends: vcpkg-cmake
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 22354d9a1cd22fec62a334b6275e7f61bbb29bb9349cfed59a4f6ad040448ddb
+Abi: 27ff3f9972251f5fa0d92f4e97939ceb8465e25200e03be2dd264905b58947ca
 Description: bzip2 is a freely available, patent free, high-quality data compressor. It typically compresses files to within 10% to 15% of the best available techniques (the PPM family of statistical compressors), whilst being around twice as fast at compression and six times faster at decompression.
 Default-Features: tool
 Status: install ok installed
@@ -156,7 +156,7 @@ Port-Version: 1
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 5afa34986ed9811c90b98d960e4053979b14e6d706bb79318075559c2099b6bd
+Abi: b5cce033177e5ad909f53d434f8a2f42fd3d2fce958e0c32799be521186b33fd
 Description: a generic-purpose lossless compression algorithm that compresses data using a combination of a modern variant of the LZ77 algorithm, Huffman coding and 2nd order context modeling.
 Status: install ok installed
 
@@ -165,7 +165,7 @@ Version: 2.13.3
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 47eeb80fe86e40ac794fd10d6fd7aac985755fc12eefec0ccbfd388d81db004a
+Abi: 0339d277e9a7610520da5ad1e5ebad5f1fc232dbcb8361497f6d7838a6adb46d
 Description: A library to render fonts.
 Default-Features: brotli, bzip2, png, zlib
 Status: install ok installed
@@ -208,7 +208,7 @@ Port-Version: 1
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 8bea5575c0bc250d8b267e6f6e276b0d221ecaf9ee0cdc4fed4f161f0ace01a7
+Abi: 57c1d1a1c7dda88c4fe9f3bc0c4d762d40a4da84dcd9a59c98f749d6bcaf8206
 Description: GLFW is a free, Open Source, multi-platform library for OpenGL, OpenGL ES and Vulkan application development. It provides a simple, platform-independent API for creating windows, contexts and surfaces, reading input, handling events, etc.
 Status: install ok installed
 
@@ -218,7 +218,7 @@ Port-Version: 3
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 00572328b9cae898f95db27783124c4c4f5dfbf9944a1c5b40a59d9183ddf0bf
+Abi: 79a2948af48a560256a38a2e92b7337d2d15eb36a00cc33259670601fa202ea6
 Description: OpenGL Mathematics (GLM)
 Status: install ok installed
 

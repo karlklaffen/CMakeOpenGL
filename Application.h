@@ -56,6 +56,10 @@ struct SceneInterfaceBatch {
 	std::unordered_set<std::string> InterfaceNames;
 };
 
+struct SystemIDs {
+	unsigned int ModelRenderSystem;
+};
+
 class Application : public Initializable, public Callbackable {
 
 public:
@@ -188,6 +192,8 @@ private:
 	std::unordered_map<GLEnums::MouseButton, std::string> MouseButtonFuncMaps; // GLFW mouse button to func id
 
 	SetBatch<ResourceType> LoadedResources;
+
+	SystemIDs Systems;
 		
 	inline static std::array<bool, 349> Keys;
 	inline static std::array<bool, 8> Mouse;

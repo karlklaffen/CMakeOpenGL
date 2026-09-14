@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/polyclipping-x64-windows-6.4.2#13-5b63a679-ae57-498f-980a-2d370f06b53f",
-  "name": "polyclipping:x64-windows@6.4.2#13 f6accd60a6aa7eb3ad6d9c2059ffc1fa24c3ca8b3c947e1df8c71e72fd8f95d2",
+  "documentNamespace": "https://spdx.org/spdxdocs/polyclipping-x64-windows-6.4.2#13-3c4271a4-716b-49cd-b178-f13e6d83b6a4",
+  "name": "polyclipping:x64-windows@6.4.2#13 a4c4d022706d48b12f6598619e158d206862472520ec1f08c787e5d7668c4c54",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:02:51Z"
+    "created": "2026-04-30T18:18:17Z"
   },
   "relationships": [
     {
@@ -94,7 +94,7 @@
     {
       "name": "polyclipping:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "f6accd60a6aa7eb3ad6d9c2059ffc1fa24c3ca8b3c947e1df8c71e72fd8f95d2",
+      "versionInfo": "a4c4d022706d48b12f6598619e158d206862472520ec1f08c787e5d7668c4c54",
       "downloadLocation": "NONE",
       "licenseConcluded": "BSL-1.0",
       "licenseDeclared": "NOASSERTION",

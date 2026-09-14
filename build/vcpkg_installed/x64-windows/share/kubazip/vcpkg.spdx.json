@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/kubazip-x64-windows-0.3.5-bb7b9a1a-640d-4827-adb5-80b37d4be8b2",
-  "name": "kubazip:x64-windows@0.3.5 be101c4abf326449a27729b5b6a1275785d77cf993344def9b0843b170c6f871",
+  "documentNamespace": "https://spdx.org/spdxdocs/kubazip-x64-windows-0.3.5-db461cb3-1777-4c28-b047-4b7fb240e8f8",
+  "name": "kubazip:x64-windows@0.3.5 0e3e14359a0e33193aa39444df61c4ec33e15ec32cd04119b7e79ede424a8934",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:03:06Z"
+    "created": "2026-04-30T18:18:31Z"
   },
   "relationships": [
     {
@@ -94,7 +94,7 @@
     {
       "name": "kubazip:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "be101c4abf326449a27729b5b6a1275785d77cf993344def9b0843b170c6f871",
+      "versionInfo": "0e3e14359a0e33193aa39444df61c4ec33e15ec32cd04119b7e79ede424a8934",
       "downloadLocation": "NONE",
       "licenseConcluded": "MIT",
       "licenseDeclared": "NOASSERTION",

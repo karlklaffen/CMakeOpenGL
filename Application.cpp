@@ -1,7 +1,11 @@
 #include "Application.h"
 #include "CallbackManager.h"
 
-Application::Application(std::string_view title, unsigned short w, unsigned short h, const std::filesystem::path& resourcesPath, unsigned short versionMajor, unsigned short versionMinor) :  DeltaTime(0), LastFrameTime(0), HasMovedMouse(false), CursorPos(0, 0), MouseSensitivity(0.01f), WindowWidth(w), WindowHeight(h), ActiveScene("NONE"), ActiveInterfaces({}), ActiveKernel("NONE"), SelectionColor(1.0f, 1.0f, 1.0f), ActiveScrollFuncName(""), FrameGroup(false),
+#include <stdexcept>
+
+Application::Application(std::string_view title, unsigned short w, unsigned short h, const std::filesystem::path& resourcesPath, unsigned short versionMajor, unsigned short versionMinor)
+	: DeltaTime(0), LastFrameTime(0), HasMovedMouse(false), CursorPos(0, 0), MouseSensitivity(0.01f), WindowWidth(w), WindowHeight(h),
+	  ActiveScene(""), ActiveInterfaces({}), ActiveKernel("NONE"), SelectionColor(1.0f, 1.0f, 1.0f), ActiveScrollFuncName(""), FrameGroup(false),
 Initializable("Application") {
 
 	std::cout << "Initializing GLFW" << std::endl;
@@ -13,17 +17,13 @@ Initializable("Application") {
 
 	Window = glfwCreateWindow(w, h, title.data(), NULL, NULL);
 
-	if (Window == nullptr) {
-		std::cout << "ERROR" << std::endl;
-		return;
-	}
+	if (Window == nullptr)
+		throw std::runtime_error("Error with creating window");
 
 	glfwMakeContextCurrent(Window);
 
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-		std::cout << "ERROR" << std::endl;
-		return;
-	}
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+		throw std::runtime_error("Error with Loading GLAD");
 
 	ResourceManager::SetPath(resourcesPath);
 	Font::InitLibrary();
@@ -165,6 +165,8 @@ Initializable("Application") {
 
 	//SceneInterfaceBatches.insert({ "EMPTY", {} });
 
+	
+
 	ConfirmInitialization();
 }
 
@@ -222,7 +224,7 @@ bool Application::Render() const {
 
 	// render elements
 
-	if (ActiveScene != "NONE" && RenderScene(ActiveScene))
+	if (ActiveScene != "" && RenderScene(ActiveScene))
 		return true;
 	
 	for (std::string_view name: ActiveInterfaces) {
@@ -303,6 +305,10 @@ bool Application::RenderScene(std::string_view sceneName) const {
 	const std::vector<PointLight>& pointLights = scene.GetPointLights();
 
 	glEnable(GL_DEPTH_TEST);
+
+	//const NamedEntityManager& em = scene.GetObjectManager();
+
+	//for (unsigned int entityId : em.)
 
 	const std::unordered_map<std::string, std::vector<glm::mat4>>& models = scene.GetInstancedModels();
 
@@ -525,44 +531,44 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		glDisable(GL_DEPTH_TEST);
 		glStencilFunc(GL_NOTEQUAL, 1, UINT8_MAX); // only render when stencil bit is 0
 
-		const std::unordered_map<std::string, Scene::SceneObject>& objects = scene.GetObjects();
+	//	const auto& objectsToRender = scene.GetObjectManager().GetEntityIDsOfSystem("Renderer");
 
-		for (std::string_view name : outlinedObjects) {
+	//	for (std::string_view name : objectsToRender.) {
 
-			const Scene::SceneObject& obj = objects.at(std::string(name));
+	//		const Scene::SceneObject& obj = objects.at(std::string(name));
 
-			const TinyModel& m = ResourceManager::GetModels().Get(obj.ModelName);
+	//		const TinyModel& m = ResourceManager::GetModels().Get(obj.ModelName);
 
-			const std::vector<TinyMesh>& meshes = m.GetMeshes();
+	//		const std::vector<TinyMesh>& meshes = m.GetMeshes();
 
-			glStencilMask(UINT8_MAX); // enable writing to stencil buffer
+	//		glStencilMask(UINT8_MAX); // enable writing to stencil buffer
 
-			glClear(GL_STENCIL_BUFFER_BIT); // write all 0s to stencil buffer (only works after stencil mask command)
+	//		glClear(GL_STENCIL_BUFFER_BIT); // write all 0s to stencil buffer (only works after stencil mask command)
 
-			glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); // ensure that nothing is actually drawn, only stencil buffer is written to
+	//		glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE); // ensure that nothing is actually drawn, only stencil buffer is written to
 
-			outlineShader.SetMat4("Model", obj.Transform);
-			outlineShader.SetFloat("Out", 0.0f);
+	//		outlineShader.SetMat4("Model", obj.Transform);
+	//		outlineShader.SetFloat("Out", 0.0f);
 
-			for (const TinyMesh& mesh : meshes) {
-				glBindVertexArray(mesh.GetVAO());
-				glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0);
-			} // draw 1s on stencil where models are
+	//		for (const TinyMesh& mesh : meshes) {
+	//			glBindVertexArray(mesh.GetVAO());
+	//			glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0);
+	//		} // draw 1s on stencil where models are
 
-			outlineShader.SetFloat("Out", 0.05f);
+	//		outlineShader.SetFloat("Out", 0.05f);
 
-			glStencilMask(0); // disable writing to stencil buffer
-			glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); // allow rendering
+	//		glStencilMask(0); // disable writing to stencil buffer
+	//		glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE); // allow rendering
 
-			for (const TinyMesh& mesh : meshes) {
+	//		for (const TinyMesh& mesh : meshes) {
 
-				glBindVertexArray(mesh.GetVAO());
+	//			glBindVertexArray(mesh.GetVAO());
 
-				glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0);
-			} // draw enlarged models (with only outlines being rendered)
-		}
+	//			glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0);
+	//		} // draw enlarged models (with only outlines being rendered)
+	//	}
 
-		glStencilMask(UINT8_MAX);
+	  	glStencilMask(UINT8_MAX);
 		glStencilFunc(GL_ALWAYS, 1, UINT8_MAX);
 		glEnable(GL_DEPTH_TEST);
 	}

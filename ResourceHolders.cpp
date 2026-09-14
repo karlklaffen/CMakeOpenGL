@@ -61,6 +61,8 @@ std::optional<Cubemap> CubemapOwner::Construct(const nlohmann::json& data) const
 
 	//Resources.try_emplace(std::string(name), path);
 
+	std::cout << "Loaded cubemap" << std::endl;
+
 	return Cubemap{ path };
 }
 
@@ -547,47 +549,194 @@ std::optional<Scene> SceneOwner::Construct(const nlohmann::json& data) const {
 			return {};
 
 		if (transformJson != nullptr) {
+			std::optional<glm::mat4> transformOp = ConstructTransform(transformJson);
 
-			std::array<float, 3> translation = { 0.0f, 0.0f, 0.0f };
-			nlohmann::json rotation = nullptr;
-			std::array<float, 3> scale = { 1.0f, 1.0f, 1.0f };
-
-			if (IsInvalidElseAssignArray<float, 3>(transformJson, "translation", JsonType::FLOAT, translation, true) ||
-				IsInvalidElseAssign<nlohmann::json>(transformJson, "rotation", JsonType::OBJECT, rotation, true) ||
-				IsInvalidElseAssignArray<float, 3>(transformJson, "scale", JsonType::FLOAT, scale, true))
-				return {};
-
-			if (translation != std::array{ 0.0f, 0.0f, 0.0f })
-				transform = glm::translate(transform, Utils::ToVec(translation));
-
-			if (rotation != nullptr) {
-
-				std::array<float, 3> rotationVector;
-				float rotationAngle;
-
-				if (IsInvalidElseAssignArray<float, 3>(rotation, "vector", JsonType::FLOAT, rotationVector) ||
-					IsInvalidElseAssign<float>(rotation, "angle", JsonType::FLOAT, rotationAngle))
-					return {};
-
-				glm::vec3 vRotation = Utils::ToVec(rotationVector);
-
-				if (vRotation == glm::vec3(0.0f, 0.0f, 0.0f)) {
-					PrintMessage("ERROR", "Rotation vector for an object in a scene cannot be (0, 0, 0)");
-					return {};
-				}
-
-				transform = glm::rotate(transform, glm::radians(rotationAngle), glm::normalize(vRotation)); // translate then rotate because glm does opposite order
-			}
-
-			if (scale != std::array{ 1.0f, 1.0f, 1.0f })
-				transform = glm::scale(transform, Utils::ToVec(scale));
-
+			if (transformOp)
+				transform = transformOp.value();
 		}
 
 		objectMap.try_emplace(modelName, modelName, transform);
 	}
 
+	for (const nlohmann::json& camera : cameras) {
+
+		std::array<float, 3> pos;
+
+		float yaw{ 0.0f };
+		float pitch{ 0.0f };
+		float zoom{ 45.0f };
+
+		if (IsInvalidElseAssignArray<float, 3>(camera, "pos", JsonType::FLOAT, pos) ||
+			IsInvalidElseAssign<float>(camera, "yaw", JsonType::FLOAT, yaw, true) ||
+			IsInvalidElseAssign<float>(camera, "pitch", JsonType::FLOAT, pitch, true) ||
+			IsInvalidElseAssign<float>(camera, "zoom", JsonType::FLOAT, zoom, true))
+			return {};
+
+		cameraVector.emplace_back(Utils::ToVec(pos), yaw, pitch, zoom);
+	}
+
 	//Resources.try_emplace(std::string(name), lighting, fog, Utils::ToVec(background), lightVector, cameraVector, modelVector, skyboxes);
 
+	//Scene scene{ lighting, fog, Utils::ToVec(background), lightVector, cameraVector, skyboxes};
+
+	//for (const nlohmann::json& object : objects) {
+
+	//	std::string objName;
+
+	//	if (IsInvalidElseAssign<std::string>(object, "name", JsonType::STRING, objName, true))
+	//		return {};
+
+	//	scene.AddObject(objName);
+	//	//NamedEntityManager& em = scene.GetObjectManager();
+
+	//	//em.AddEntity(objName);
+
+	//	nlohmann::json transformJson = nullptr;
+
+	//	if (IsInvalidElseAssign<nlohmann::json>(object, "transform", JsonType::OBJECT, transformJson, true)) {
+
+	//		glm::mat4 transform(1.0f);
+	//		
+	//		std::array<float, 3> translation = { 0.0f, 0.0f, 0.0f };
+	//		std::array<float, 3> rotation = { 0.0f, 0.0f, 0.0f };
+	//		std::array<float, 3> scale = { 1.0f, 1.0f, 1.0f };
+
+	//		if (IsInvalidElseAssignArray<float, 3>(transformJson, "translation", JsonType::FLOAT, translation, true) ||
+	//			IsInvalidElseAssignArray<float, 3>(transformJson, "rotation", JsonType::FLOAT, rotation, true) ||
+	//			IsInvalidElseAssignArray<float, 3>(transformJson, "scale", JsonType::FLOAT, scale, true))
+	//			return {};
+
+	//		//if (translation != std::array{ 0.0f, 0.0f, 0.0f })
+	//		//	transform = glm::translate(transform, Utils::ToVec(translation));
+
+	//		//if (rotation != nullptr) {
+
+	//		//	std::array<float, 3> rotationVector;
+	//		//	float rotationAngle;
+
+	//		//	if (IsInvalidElseAssignArray<float, 3>(rotation, "vector", JsonType::FLOAT, rotationVector) ||
+	//		//		IsInvalidElseAssign<float>(rotation, "angle", JsonType::FLOAT, rotationAngle))
+	//		//		return {};
+
+	//		//	glm::vec3 vRotation = Utils::ToVec(rotationVector);
+
+	//		//	if (vRotation == glm::vec3(0.0f, 0.0f, 0.0f)) {
+	//		//		PrintMessage("ERROR", "Rotation vector for an object in a scene cannot be (0, 0, 0)");
+	//		//		return {};
+	//		//	}
+
+	//		//	transform = glm::rotate(transform, glm::radians(rotationAngle), glm::normalize(vRotation)); // translate then rotate because glm does opposite order
+	//		//}
+
+	//		//if (scale != std::array{ 1.0f, 1.0f, 1.0f })
+	//		//	transform = glm::scale(transform, Utils::ToVec(scale));
+
+	//		//scene.AddComponent(objName, Transform{});
+	//		em.AddComponent(objName, Transform{ Utils::ToVec(translation), Utils::ToVec(rotation), Utils::ToVec(scale) });
+	//	}
+
+	//	nlohmann::json model = nullptr;
+
+	//	if (IsInvalidElseAssign<nlohmann::json>(object, "model", JsonType::OBJECT, model, true)) {
+	//		std::string modelName;
+
+	//		if (IsInvalidElseAssign<std::string>(model, "name", JsonType::STRING, modelName))
+	//			return {};
+
+	//		//em.AddComponent(objName, )
+	//	}
+
+		//std::string objName;
+		//std::string modelName;
+		//nlohmann::json transformJson = nullptr;
+		//glm::mat4 transform(1.0f);
+
+		//if (IsInvalidElseAssign<std::string>(object, "name", JsonType::STRING, objName) ||
+		//	IsInvalidElseAssign<std::string>(object, "model", JsonType::STRING, modelName) ||
+		//	IsInvalidElseAssign<nlohmann::json>(object, "transform", JsonType::OBJECT, transformJson, true))
+		//	return {};
+
+		//if (transformJson != nullptr) {
+
+		//	std::array<float, 3> translation = { 0.0f, 0.0f, 0.0f };
+		//	nlohmann::json rotation = nullptr;
+		//	std::array<float, 3> scale = { 1.0f, 1.0f, 1.0f };
+
+		//	if (IsInvalidElseAssignArray<float, 3>(transformJson, "translation", JsonType::FLOAT, translation, true) ||
+		//		IsInvalidElseAssign<nlohmann::json>(transformJson, "rotation", JsonType::OBJECT, rotation, true) ||
+		//		IsInvalidElseAssignArray<float, 3>(transformJson, "scale", JsonType::FLOAT, scale, true))
+		//		return {};
+
+		//	if (translation != std::array{ 0.0f, 0.0f, 0.0f })
+		//		transform = glm::translate(transform, Utils::ToVec(translation));
+
+		//	if (rotation != nullptr) {
+
+		//		std::array<float, 3> rotationVector;
+		//		float rotationAngle;
+
+		//		if (IsInvalidElseAssignArray<float, 3>(rotation, "vector", JsonType::FLOAT, rotationVector) ||
+		//			IsInvalidElseAssign<float>(rotation, "angle", JsonType::FLOAT, rotationAngle))
+		//			return {};
+
+		//		glm::vec3 vRotation = Utils::ToVec(rotationVector);
+
+		//		if (vRotation == glm::vec3(0.0f, 0.0f, 0.0f)) {
+		//			PrintMessage("ERROR", "Rotation vector for an object in a scene cannot be (0, 0, 0)");
+		//			return {};
+		//		}
+
+		//		transform = glm::rotate(transform, glm::radians(rotationAngle), glm::normalize(vRotation)); // translate then rotate because glm does opposite order
+		//	}
+
+		//	if (scale != std::array{ 1.0f, 1.0f, 1.0f })
+		//		transform = glm::scale(transform, Utils::ToVec(scale));
+
+		//}
+
+		//objectMap.try_emplace(modelName, modelName, transform);
+	//}
+
+	//return std::move(scene);
 	return Scene{ lighting, fog, Utils::ToVec(background), lightVector, cameraVector, objectMap, skyboxes };
+}
+
+std::optional<glm::mat4> SceneOwner::ConstructTransform(const nlohmann::json& data) const {
+	glm::mat4 transform(1.0f);
+
+	std::array<float, 3> translation = { 0.0f, 0.0f, 0.0f };
+	nlohmann::json rotation = nullptr;
+	std::array<float, 3> scale = { 1.0f, 1.0f, 1.0f };
+
+	if (IsInvalidElseAssignArray<float, 3>(data, "translation", JsonType::FLOAT, translation, true) ||
+		IsInvalidElseAssign<nlohmann::json>(data, "rotation", JsonType::OBJECT, rotation, true) ||
+		IsInvalidElseAssignArray<float, 3>(data, "scale", JsonType::FLOAT, scale, true))
+		return {};
+
+	if (translation != std::array{ 0.0f, 0.0f, 0.0f })
+		transform = glm::translate(transform, Utils::ToVec(translation));
+
+	if (rotation != nullptr) {
+
+		std::array<float, 3> rotationVector;
+		float rotationAngle;
+
+		if (IsInvalidElseAssignArray<float, 3>(rotation, "vector", JsonType::FLOAT, rotationVector) ||
+			IsInvalidElseAssign<float>(rotation, "angle", JsonType::FLOAT, rotationAngle))
+			return {};
+
+		glm::vec3 vRotation = Utils::ToVec(rotationVector);
+
+		if (vRotation == glm::vec3(0.0f, 0.0f, 0.0f)) {
+			PrintMessage("ERROR", "Rotation vector for an object in a scene cannot be (0, 0, 0)");
+			return {};
+		}
+
+		transform = glm::rotate(transform, glm::radians(rotationAngle), glm::normalize(vRotation)); // translate then rotate because glm does opposite order
+	}
+
+	if (scale != std::array{ 1.0f, 1.0f, 1.0f })
+		transform = glm::scale(transform, Utils::ToVec(scale));
+
+	return transform;
 }

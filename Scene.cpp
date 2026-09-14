@@ -1,8 +1,8 @@
 #include "Scene.h"
 #include "ResourceManager.h"
 
-Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject>& objects, const std::vector<std::string>& skyboxes) : LightingMethod(lighting),/*, MainLight(mainLight), */PointLights(pointLights), Cameras(cameras), CameraIndex(0), BackgroundColor(background), Fog(fog), Objects(objects), SkyboxNames(skyboxes), SkyboxIndex(0)
-{
+Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject> objects, const std::vector<std::string>& skyboxes)
+	: LightingMethod(lighting), PointLights(pointLights), Objects(objects), Cameras(cameras), CameraIndex(0), BackgroundColor(background), Fog(fog), SkyboxNames(skyboxes), SkyboxIndex(0) {
 	
 }
 
@@ -39,9 +39,9 @@ const Camera& Scene::GetActiveCamera() const {
 	return Cameras.at(CameraIndex);
 }
 
-const std::unordered_map<std::string, Scene::SceneObject>& Scene::GetObjects() const {
-	return Objects;
-}
+//const std::unordered_map<std::string, Scene::SceneObject>& Scene::GetObjects() const {
+//	return Objects;
+//}
 
 const std::vector<PointLight>& Scene::GetPointLights() const {
 	return PointLights;
@@ -139,9 +139,17 @@ std::unordered_map<std::string, std::vector<glm::mat4>> Scene::GetInstancedModel
 			it->second.push_back(object.Transform);
 	}
 
-	std::cout << "found " << instancedModels.size() << std::endl;
+	//std::cout << "found " << instancedModels.size() << std::endl;
 	return instancedModels;
 }
+
+//NamedEntityManager& Scene::GetObjectManager() {
+//	return ObjectManager;
+//}
+//
+//const NamedEntityManager& Scene::GetObjectManager() const {
+//	return ObjectManager;
+//}
 
 std::optional<Scene::MeshPick> Scene::TryMousePick(glm::vec3 pos, glm::vec3 dir) const {
 

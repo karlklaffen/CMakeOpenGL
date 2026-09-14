@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/pugixml-x64-windows-1.15-fde57011-1082-4612-ab35-2b3c622b4a4f",
-  "name": "pugixml:x64-windows@1.15 d2e9cf09fff9800b36f487a0e99805a934afedab718bd9d7805920f2a3c20ab3",
+  "documentNamespace": "https://spdx.org/spdxdocs/pugixml-x64-windows-1.15-8139f76c-b523-4e6d-aff3-fd1998d07b5c",
+  "name": "pugixml:x64-windows@1.15 3f7d214ec35ca85089f21e9552dd4b26bc7b97b5f51cd72fe6edbc15086f7021",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:02:31Z"
+    "created": "2026-04-30T18:18:08Z"
   },
   "relationships": [
     {
@@ -64,7 +64,7 @@
     {
       "name": "pugixml:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "d2e9cf09fff9800b36f487a0e99805a934afedab718bd9d7805920f2a3c20ab3",
+      "versionInfo": "3f7d214ec35ca85089f21e9552dd4b26bc7b97b5f51cd72fe6edbc15086f7021",
       "downloadLocation": "NONE",
       "licenseConcluded": "MIT",
       "licenseDeclared": "NOASSERTION",

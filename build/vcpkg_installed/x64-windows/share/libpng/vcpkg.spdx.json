@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/libpng-x64-windows-1.6.50-ac06fa63-b627-4e40-b0a0-96c5170ccf36",
-  "name": "libpng:x64-windows@1.6.50 c41870a0dc7a6fc1151ec51daac49ca8444191669e2ba4a63cf66eea2eee9c97",
+  "documentNamespace": "https://spdx.org/spdxdocs/libpng-x64-windows-1.6.50-69d85a46-2b3c-4aad-95de-76f5dbbb929d",
+  "name": "libpng:x64-windows@1.6.50 69feed87eadb92f29668fe554c8af62bf4d8a07a5d8e79b5d200899f2bcbe97e",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T06:22:58Z"
+    "created": "2026-04-30T18:22:37Z"
   },
   "relationships": [
     {
@@ -104,7 +104,7 @@
     {
       "name": "libpng:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "c41870a0dc7a6fc1151ec51daac49ca8444191669e2ba4a63cf66eea2eee9c97",
+      "versionInfo": "69feed87eadb92f29668fe554c8af62bf4d8a07a5d8e79b5d200899f2bcbe97e",
       "downloadLocation": "NONE",
       "licenseConcluded": "libpng-2.0",
       "licenseDeclared": "NOASSERTION",

@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/rapidjson-x64-windows-2025-02-26-948b2b6c-3fe3-4047-b8cc-fafe199a8f27",
-  "name": "rapidjson:x64-windows@2025-02-26 d7b2ebc6355b5daddc9324e5b3f93ff60f67bdde3d967b35bdcad549cddda352",
+  "documentNamespace": "https://spdx.org/spdxdocs/rapidjson-x64-windows-2025-02-26-6da915d2-be31-4081-920e-3f6bb2b26a41",
+  "name": "rapidjson:x64-windows@2025-02-26 db3582d1e6530095629b03fd95c15ca93e808b41fea4dc07a8a9b1879872a769",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:02:16Z"
+    "created": "2026-04-30T18:18:00Z"
   },
   "relationships": [
     {
@@ -64,7 +64,7 @@
     {
       "name": "rapidjson:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "d7b2ebc6355b5daddc9324e5b3f93ff60f67bdde3d967b35bdcad549cddda352",
+      "versionInfo": "db3582d1e6530095629b03fd95c15ca93e808b41fea4dc07a8a9b1879872a769",
       "downloadLocation": "NONE",
       "licenseConcluded": "MIT",
       "licenseDeclared": "NOASSERTION",

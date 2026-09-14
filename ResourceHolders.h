@@ -195,4 +195,6 @@ public:
 private:
 	std::optional<SetBatch<ResourceType>> GetDependenciesFromJson(const nlohmann::json& data) const override;
 	std::optional<Scene> Construct(const nlohmann::json& data) const override;
+
+	std::optional<glm::mat4> ConstructTransform(const nlohmann::json& data) const;
 };

@@ -70,6 +70,22 @@ namespace Utils { // put some of these into their own files
 		std::unordered_map<T, unsigned int> Indices;
 	};
 
+	template<typename... T>
+	consteval size_t GetNumParameters() {
+		return sizeof...(T);
+	}
+
+	template<typename T>
+	bool ContainsContainer(T smaller, T larger) {
+
+		for (const auto& val : smaller) {
+			if (!larger.contains(val))
+				return false;
+		}
+
+		return true;
+	}
+
 	static bool PointInRect(int px, int py, int x, int y, int w, int h) {
 		return (px >= x) && (px <= x + w) && (py >= y) && (py <= y + h);
 	}

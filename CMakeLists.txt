@@ -20,7 +20,7 @@ add_executable (CMakeOpenGL
 "CallbackManager.h"
 "Camera.cpp" "Camera.h"
 "Cubemap.cpp" "Cubemap.h"
-"EntityComponents.h"
+"EntityManager.h"
 "ErrorManager.cpp" "ErrorManager.h"
 "Field.cpp" "Field.h"
 "Font.cpp" "Font.h"
@@ -53,7 +53,7 @@ add_executable (CMakeOpenGL
 "Timer.cpp" "Timer.h"
 "Utils.h"
 "VertexGroup.cpp" "VertexGroup.h"
-"VertexHelper.h")
+"VertexHelper.h" "SceneObject.h" "Transform.h" "Systems.h" "Renderer.cpp" "Renderer.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET CMakeOpenGL PROPERTY CXX_STANDARD 20)

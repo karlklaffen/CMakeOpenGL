@@ -124,7 +124,7 @@ bool ResourceOwner::IsIncorrectType(const nlohmann::json& val, std::string_view 
 	if (good)
 		return false;
 
-	PrintMessage("ERROR", std::format("Failed construction when trying to parse member {}", dataName));
+	PrintMessage("ERROR", std::format("Failed construction when trying to parse member \"{}\"", dataName));
 
 	return true;
 }

@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/minizip-x64-windows-1.3.1#1-18d2233b-3c51-4a11-a659-311400026c00",
-  "name": "minizip:x64-windows@1.3.1#1 95e564965de85a589b2412c03af26c51d82b79221782d0b0d8fddcabb5e8f127",
+  "documentNamespace": "https://spdx.org/spdxdocs/minizip-x64-windows-1.3.1#1-ec1d7eda-8b45-4080-99c8-7f9d605f0470",
+  "name": "minizip:x64-windows@1.3.1#1 4f783b79e8c8130476d9522c1c07ad0a450127182066609f898fe7d1ac831d2e",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:02:58Z"
+    "created": "2026-04-30T18:18:25Z"
   },
   "relationships": [
     {
@@ -164,7 +164,7 @@
     {
       "name": "minizip:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "95e564965de85a589b2412c03af26c51d82b79221782d0b0d8fddcabb5e8f127",
+      "versionInfo": "4f783b79e8c8130476d9522c1c07ad0a450127182066609f898fe7d1ac831d2e",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",

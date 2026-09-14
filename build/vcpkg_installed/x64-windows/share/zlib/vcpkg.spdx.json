@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/zlib-x64-windows-1.3.1-919a73f8-5eb1-4d0c-9a0d-e388b21adb83",
-  "name": "zlib:x64-windows@1.3.1 49bc41d4af52d1ef15a82609324343e4bc94a935211fa4cc1c39e2b9df91da87",
+  "documentNamespace": "https://spdx.org/spdxdocs/zlib-x64-windows-1.3.1-8ca48964-b537-4abc-89e1-6702d84ffed7",
+  "name": "zlib:x64-windows@1.3.1 75f0953ba69f47c48c2121fb68dab7ba056ab3e96f89241493d974d96d36cf18",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T06:22:46Z"
+    "created": "2026-04-30T18:17:46Z"
   },
   "relationships": [
     {
@@ -114,7 +114,7 @@
     {
       "name": "zlib:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "49bc41d4af52d1ef15a82609324343e4bc94a935211fa4cc1c39e2b9df91da87",
+      "versionInfo": "75f0953ba69f47c48c2121fb68dab7ba056ab3e96f89241493d974d96d36cf18",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",

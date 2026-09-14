@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/assimp-x64-windows-6.0.2#1-2fe4443e-3fcd-4c7a-89f5-98548cd8a06f",
-  "name": "assimp:x64-windows@6.0.2#1 7cecfbec689ce690c7ecb36c7f43afe775f3cf7d1f727a6a378cc0809c5f7de3",
+  "documentNamespace": "https://spdx.org/spdxdocs/assimp-x64-windows-6.0.2#1-acd5b0e6-c6a5-4c7d-8455-3c557243ee00",
+  "name": "assimp:x64-windows@6.0.2#1 7c3ea7ea8ec62e82053b3982b9560a578a75706ddf19a0e8b98cad0aba033e56",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-05T07:09:39Z"
+    "created": "2026-04-30T18:22:27Z"
   },
   "relationships": [
     {
@@ -74,7 +74,7 @@
     {
       "name": "assimp:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "7cecfbec689ce690c7ecb36c7f43afe775f3cf7d1f727a6a378cc0809c5f7de3",
+      "versionInfo": "7c3ea7ea8ec62e82053b3982b9560a578a75706ddf19a0e8b98cad0aba033e56",
       "downloadLocation": "NONE",
       "licenseConcluded": "BSD-3-Clause",
       "licenseDeclared": "NOASSERTION",

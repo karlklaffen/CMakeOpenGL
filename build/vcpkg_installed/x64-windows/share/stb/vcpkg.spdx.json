@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/stb-x64-windows-2024-07-29#1-f14554fc-0009-4c6c-84ee-9b883ce83e46",
-  "name": "stb:x64-windows@2024-07-29#1 7eb6f305ef23d783eb633d3dd0d000f4c2b6fc27cb2ed6bab4b3aa2ee82249c6",
+  "documentNamespace": "https://spdx.org/spdxdocs/stb-x64-windows-2024-07-29#1-59598526-fbea-4880-9df9-afce821eecb6",
+  "name": "stb:x64-windows@2024-07-29#1 2f4cbba85c769f51256889d9e8e708c671b2b99b202c2cc94e0e25c3474d00eb",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T07:30:34Z"
+    "created": "2026-04-30T18:17:53Z"
   },
   "relationships": [
     {
@@ -94,7 +94,7 @@
     {
       "name": "stb:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "7eb6f305ef23d783eb633d3dd0d000f4c2b6fc27cb2ed6bab4b3aa2ee82249c6",
+      "versionInfo": "2f4cbba85c769f51256889d9e8e708c671b2b99b202c2cc94e0e25c3474d00eb",
       "downloadLocation": "NONE",
       "licenseConcluded": "(MIT OR CC-PDDC)",
       "licenseDeclared": "NOASSERTION",

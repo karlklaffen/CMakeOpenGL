@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.2",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/bzip2-x64-windows-1.0.8#6-4645d55b-cabc-432e-a295-9e715cbb1e23",
-  "name": "bzip2:x64-windows@1.0.8#6 22354d9a1cd22fec62a334b6275e7f61bbb29bb9349cfed59a4f6ad040448ddb",
+  "documentNamespace": "https://spdx.org/spdxdocs/bzip2-x64-windows-1.0.8#6-a80d785c-c346-41f5-824f-c60d9ac03c5d",
+  "name": "bzip2:x64-windows@1.0.8#6 27ff3f9972251f5fa0d92f4e97939ceb8465e25200e03be2dd264905b58947ca",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2025-07-21-d4b65a2b83ae6c3526acd1c6f3b51aff2a884533"
     ],
-    "created": "2025-09-04T06:23:10Z"
+    "created": "2026-04-30T18:22:45Z"
   },
   "relationships": [
     {
@@ -104,7 +104,7 @@
     {
       "name": "bzip2:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "22354d9a1cd22fec62a334b6275e7f61bbb29bb9349cfed59a4f6ad040448ddb",
+      "versionInfo": "27ff3f9972251f5fa0d92f4e97939ceb8465e25200e03be2dd264905b58947ca",
       "downloadLocation": "NONE",
       "licenseConcluded": "bzip2-1.0.6",
       "licenseDeclared": "NOASSERTION",
