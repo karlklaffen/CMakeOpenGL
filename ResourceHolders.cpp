@@ -401,6 +401,7 @@ std::optional<Interface> InterfaceOwner::Construct(const nlohmann::json& data) c
 		unsigned int maxChars = 99999;
 		Interface::TextCursorMode textCursorMode = Interface::TextCursorMode::BAR;
 
+		// how smart was i when i wrote this wtf, present me could never
 		if (IsInvalidElseAssign<std::string>(field, "name", JsonType::STRING, fieldName) ||
 			IsInvalidElseAssign<nlohmann::json>(field, "parameters", JsonType::OBJECT, parameters))
 			return {};
@@ -536,6 +537,8 @@ std::optional<Scene> SceneOwner::Construct(const nlohmann::json& data) const {
 
 	std::unordered_map<std::string, Scene::SceneObject> objectMap;
 
+
+	// TODO: Make these also objects in scene and just do good things with integrating this with cameras as well, change json etc.
 	for (const nlohmann::json& object : objects) {
 
 		std::string objName;
@@ -558,6 +561,8 @@ std::optional<Scene> SceneOwner::Construct(const nlohmann::json& data) const {
 		objectMap.try_emplace(modelName, modelName, transform);
 	}
 
+	SystemManager manager{};
+
 	for (const nlohmann::json& camera : cameras) {
 
 		std::array<float, 3> pos;
@@ -572,7 +577,9 @@ std::optional<Scene> SceneOwner::Construct(const nlohmann::json& data) const {
 			IsInvalidElseAssign<float>(camera, "zoom", JsonType::FLOAT, zoom, true))
 			return {};
 
-		cameraVector.emplace_back(Utils::ToVec(pos), yaw, pitch, zoom);
+		SystemTypes::EntityID thisID{ manager.AddEntity() };
+		manager.AddComponent<Camera>(thisID, Utils::ToVec(pos), yaw, pitch, zoom);
+		//cameraVector.emplace_back(Utils::ToVec(pos), yaw, pitch, zoom);S
 	}
 
 	//Resources.try_emplace(std::string(name), lighting, fog, Utils::ToVec(background), lightVector, cameraVector, modelVector, skyboxes);
@@ -698,7 +705,7 @@ std::optional<Scene> SceneOwner::Construct(const nlohmann::json& data) const {
 	//}
 
 	//return std::move(scene);
-	return Scene{ lighting, fog, Utils::ToVec(background), lightVector, cameraVector, objectMap, skyboxes };
+	return Scene{ lighting, fog, Utils::ToVec(background), manager, skyboxes };
 }
 
 std::optional<glm::mat4> SceneOwner::ConstructTransform(const nlohmann::json& data) const {

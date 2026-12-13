@@ -286,7 +286,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 	skyboxShader.Activate();
 	skyboxShader.SetMat4("Projection", camera.GetProjMat());
 
-	glm::mat4 skyboxView = glm::mat4(glm::mat3(camera.GetViewMat())); // no translation for skybox, stay in one place
+	glm::mat4 skyboxView = glm::mat4(glm::mat3(camera.GetTransform().GetViewMat())); // no translation for skybox, stay in one place
 	skyboxShader.SetMat4("View", skyboxView);
 	skyboxShader.SetInt("Skybox", 0);
 
@@ -324,7 +324,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 
 		// vertex
 
-		shader.SetMat4("View", camera.GetViewMat());
+		shader.SetMat4("View", camera.GetTransform().GetViewMat());
 		shader.SetMat4("Projection", camera.GetProjMat());
 
 		shader.SetInt("Fog", fog);
@@ -332,7 +332,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		if (fog)
 			shader.SetVec3("FogColor", color);
 
-		shader.SetVec3("ViewPos", camera.GetPos());
+		shader.SetVec3("ViewPos", camera.GetTransform().GetTranslation());
 
 		shader.SetFloat("Far", camera.GetFar());
 
@@ -406,10 +406,10 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		shader->SetVec3("MainLight.Diffuse", dirLight.Diffuse);
 		shader->SetVec3("MainLight.Specular", dirLight.Specular);*/
 
-		shader.SetVec3("ViewPos", camera.GetPos());
+		shader.SetVec3("ViewPos", camera.GetTransform().GetTranslation());
 
 		shader.SetMat4("Projection", camera.GetProjMat());
-		shader.SetMat4("View", camera.GetViewMat());
+		shader.SetMat4("View", camera.GetTransform().GetViewMat());
 
 		shader.SetFloat("Far", camera.GetFar());
 
@@ -524,7 +524,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		outlineShader.Activate();
 		outlineShader.SetVec4("Color", glm::vec4(SelectionColor, 1.0f));
 		outlineShader.SetMat4("Projection", camera.GetProjMat());
-		outlineShader.SetMat4("View", camera.GetViewMat());
+		outlineShader.SetMat4("View", camera.GetTransform().GetViewMat());
 
 		// draw outlined objects
 

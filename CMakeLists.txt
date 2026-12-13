@@ -53,7 +53,7 @@ add_executable (CMakeOpenGL
 "Timer.cpp" "Timer.h"
 "Utils.h"
 "VertexGroup.cpp" "VertexGroup.h"
-"VertexHelper.h" "SceneObject.h" "Transform.h" "Systems.h" "Renderer.cpp" "Renderer.h")
+"VertexHelper.h" "SceneObject.h" "Transform.h" "Systems.h" "Renderer.cpp" "Renderer.h" "System.h" "System.cpp" "Component.h" "Component.cpp" "Entity.h" "Entity.cpp" "SystemManager.h" "SystemManager.cpp")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET CMakeOpenGL PROPERTY CXX_STANDARD 20)

@@ -14,10 +14,10 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include "Lights.h"
-#include "Camera.h"
+//#include "Camera.h"
 #include "Cubemap.h"
 #include "NotCopyable.h"
-#include "EntityManager.h"
+#include "SystemManager.h"
 #include "Transform.h"
 
 class Scene : public NotCopyable {
@@ -43,7 +43,7 @@ public:
 		glm::mat4 Transform;
 	};
 
-	Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject> objects, const std::vector<std::string>& skyboxes);
+	Scene(LightingType lighting, bool fog, glm::vec3 background, const SystemManager& manager, const std::vector<std::string>& skyboxes);
 
 	Scene(const Scene& original) = default;
 	Scene(Scene&& original) = default;
@@ -51,8 +51,8 @@ public:
 	//void AddObject(SceneOb)
 
 	// send mat data to model resources
-	bool ConfigureModelMats();
-	bool Resize(unsigned int w, unsigned int h);
+	void ConfigureModelMats();
+	void Resize(unsigned int w, unsigned int h);
 
 	Camera& GetActiveCamera();
 	const Camera& GetActiveCamera() const;
@@ -99,8 +99,10 @@ private:
 
 	LightingType LightingMethod;
 
-	std::vector<Camera> Cameras;
-	unsigned int CameraIndex;
+	//std::vector<Camera> Cameras;
+	SystemTypes::EntityID CurrentCameraID;
+
+	SystemTypes::EntityID selectedCamera;
 
 	std::vector<std::string> SkyboxNames;
 	unsigned int SkyboxIndex;
@@ -113,6 +115,6 @@ private:
 	bool Fog;
 	glm::vec3 BackgroundColor; // fog color
 
-	//NamedEntityManager ObjectManager;
+	SystemManager Manager;
 };
 

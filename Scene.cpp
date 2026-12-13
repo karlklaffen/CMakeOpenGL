@@ -1,42 +1,37 @@
 #include "Scene.h"
 #include "ResourceManager.h"
 
-Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, const std::vector<PointLight>& pointLights, const std::vector<Camera>& cameras, const std::unordered_map<std::string, SceneObject> objects, const std::vector<std::string>& skyboxes)
-	: LightingMethod(lighting), PointLights(pointLights), Objects(objects), Cameras(cameras), CameraIndex(0), BackgroundColor(background), Fog(fog), SkyboxNames(skyboxes), SkyboxIndex(0) {
+Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, const SystemManager& manager, const std::vector<std::string>& skyboxes)
+	: LightingMethod{ lighting }, Manager{ manager }, BackgroundColor{ background }, Fog{ fog }, SkyboxNames{ skyboxes }, SkyboxIndex{ 0 } {
 	
 }
 
-bool Scene::ConfigureModelMats() {
+void Scene::ConfigureModelMats() {
 
 	for (const auto& [modelName, mats] : GetInstancedModels())
 		ResourceManager::GetModels().Get(modelName).SetMats(mats);
-
-	return false;
 }
 
-bool Scene::Resize(unsigned int w, unsigned int h) {
-	for (Camera& cam : Cameras) {
+void Scene::Resize(unsigned int w, unsigned int h) {
+	for (Camera& cam : GetCameras()) {
 		cam.SetAspect(w / (float)h);
-		cam.UpdateProj();
 	}
-
-	return false;
 }
 
 std::vector<Camera>& Scene::GetCameras() {
-	return Cameras;
+	return Manager.GetAllComponents<Camera>();
 }
 
 const std::vector<Camera>& Scene::GetCameras() const {
-	return Cameras;
+	return Manager.GetAllComponents<Camera>();
 }
 
 Camera& Scene::GetActiveCamera() {
-	return Cameras.at(CameraIndex);
+	return Manager.GetComponent<Camera>(CurrentCameraID);
 }
 
 const Camera& Scene::GetActiveCamera() const {
-	return Cameras.at(CameraIndex);
+	return Manager.GetComponent<Camera>(CurrentCameraID);
 }
 
 //const std::unordered_map<std::string, Scene::SceneObject>& Scene::GetObjects() const {
@@ -112,16 +107,17 @@ const std::unordered_set<std::string>& Scene::GetOutlinedObjectNames() const {
 
 void Scene::MoveCameraBasedOnCursor(double xOffset, double yOffset) {
 	Camera& camera = GetActiveCamera();
-	double newYaw = camera.GetYaw() + xOffset;
-	double newPitch = camera.GetPitch() + yOffset;
+	Transform3D& transform{ camera.GetTransform() };
+	double newYaw = transform.GetYaw() + xOffset;
+	double newPitch = transform.GetPitch() + yOffset;
 
 	if (newPitch < glm::radians(-90.0f))
 		newPitch = glm::radians(-89.99f);
 	else if (newPitch > glm::radians(90.0f))
 		newPitch = glm::radians(89.99f);
 
-	camera.SetYawPitch((float)newYaw, (float)newPitch);
-	camera.UpdateView();
+	transform.SetYaw(static_cast<float>(newYaw));
+	transform.SetPitch(static_cast<float>(newPitch));
 }
 
 std::unordered_map<std::string, std::vector<glm::mat4>> Scene::GetInstancedModels() const {
