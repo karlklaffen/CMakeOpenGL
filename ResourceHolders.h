@@ -2,6 +2,7 @@
 
 #include <optional>
 #include "ResourceOwner.h"
+#include "Jason.h"
 
 template<typename T>
 class ResourceHolder : public ResourceOwner {
@@ -111,7 +112,7 @@ public:
 	}
 
 protected:
-	virtual std::optional<T> Construct(const nlohmann::json& data) const = 0;
+	virtual T Construct(const nlohmann::json& data) const = 0;
 
 	std::unordered_map<std::string, T> Resources;
 
@@ -126,7 +127,7 @@ public:
 	}
 
 private:
-	std::optional<Texture> Construct(const nlohmann::json& data) const override;
+	Texture Construct(const nlohmann::json& data) const override;
 };
 
 class ModelOwner : public ResourceHolder<TinyModel> {
@@ -137,7 +138,7 @@ public:
 	}
 
 private:
-	std::optional<TinyModel> Construct(const nlohmann::json& data) const override;
+	TinyModel Construct(const nlohmann::json& data) const override;
 };
 
 class CubemapOwner : public ResourceHolder<Cubemap> {
@@ -148,7 +149,7 @@ public:
 	}
 
 private:
-	std::optional<Cubemap> Construct(const nlohmann::json& data) const override;
+	Cubemap Construct(const nlohmann::json& data) const override;
 };
 
 class FontOwner : public ResourceHolder<Font> {
@@ -159,7 +160,7 @@ public:
 	}
 
 private:
-	std::optional<Font> Construct(const nlohmann::json& data) const override;
+	Font Construct(const nlohmann::json& data) const override;
 };
 
 class ShaderOwner : public ResourceHolder<Shader> {
@@ -170,7 +171,7 @@ public:
 	}
 
 private:
-	std::optional<Shader> Construct(const nlohmann::json& data) const override;
+	Shader Construct(const nlohmann::json& data) const override;
 };
 
 class InterfaceOwner : public ResourceHolder<Interface> {
@@ -181,8 +182,10 @@ public:
 	}
 
 private:
-	std::optional<SetBatch<ResourceType>> GetDependenciesFromJson(const nlohmann::json& data) const override;
-	std::optional<Interface> Construct(const nlohmann::json& data) const override;
+	SetBatch<ResourceType> GetDependenciesFromJson(const nlohmann::json& data) const override;
+	Interface Construct(const nlohmann::json& data) const override;
+
+	VertexHelper::PosAnchor GetPosAnchor(const nlohmann::json& parent) const;
 };
 
 class SceneOwner : public ResourceHolder<Scene> {
@@ -193,8 +196,13 @@ public:
 	}
 
 private:
-	std::optional<SetBatch<ResourceType>> GetDependenciesFromJson(const nlohmann::json& data) const override;
-	std::optional<Scene> Construct(const nlohmann::json& data) const override;
+	SetBatch<ResourceType> GetDependenciesFromJson(const nlohmann::json& data) const override;
+	Scene Construct(const nlohmann::json& data) const override;
 
-	std::optional<glm::mat4> ConstructTransform(const nlohmann::json& data) const;
+	//std::optional<glm::mat4> ConstructTransform(const nlohmann::json& data) const;
+	Transform3D ConstructTransform3D(const nlohmann::json& data) const;
+	Camera ConstructCamera(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const;
+	ModelRenderer ConstructModelRenderer(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const;
+
+	void ThrowComponentDependencyNeededError() const;
 };

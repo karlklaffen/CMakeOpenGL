@@ -27,12 +27,11 @@
 167	8865	8107264876687829	CMakeFiles/CMakeOpenGL.dir/Interface.cpp.obj	7f8b0322fbc05b41
 247	8289	8107264877457698	CMakeFiles/CMakeOpenGL.dir/Text.cpp.obj	795771f14476fb5a
 235	8928	8107264877300283	CMakeFiles/CMakeOpenGL.dir/TestGame.cpp.obj	c1183d21f67ffc7d
-260	8452	8107264877615811	CMakeFiles/CMakeOpenGL.dir/Texture.cpp.obj	a2ec3ae0d599b4a3
-154	9122	8107264876510436	CMakeFiles/CMakeOpenGL.dir/Application.cpp.obj	813cd2b94ce32452
-4715	7089	8107266957637561	CMakeOpenGL.exe	fe10e76732c155a6
-79	216	7992781172278838	CMakeFiles/CMakeOpenGL.dir/Renderer.cpp.obj	fa09e1bbfb927d12
 101	593	8124361111364576	CMakeFiles/CMakeOpenGL.dir/Entity.cpp.obj	b4dd59ca40a096d9
-111	594	8124361111455506	CMakeFiles/CMakeOpenGL.dir/SystemManager.cpp.obj	ea2b3332c7fbdca7
+260	8452	8107264877615811	CMakeFiles/CMakeOpenGL.dir/Texture.cpp.obj	a2ec3ae0d599b4a3
 91	594	8124361111278418	CMakeFiles/CMakeOpenGL.dir/Component.cpp.obj	457851793ee09a80
-79	596	8124361111149745	CMakeFiles/CMakeOpenGL.dir/System.cpp.obj	59f0921a6c0610ff
+154	9122	8107264876510436	CMakeFiles/CMakeOpenGL.dir/Application.cpp.obj	813cd2b94ce32452
 597	2926	8124361116320510	CMakeOpenGL.exe	6a8001c99b20ef75
+79	216	7992781172278838	CMakeFiles/CMakeOpenGL.dir/Renderer.cpp.obj	fa09e1bbfb927d12
+111	594	8124361111455506	CMakeFiles/CMakeOpenGL.dir/SystemManager.cpp.obj	ea2b3332c7fbdca7
+79	596	8124361111149745	CMakeFiles/CMakeOpenGL.dir/System.cpp.obj	59f0921a6c0610ff

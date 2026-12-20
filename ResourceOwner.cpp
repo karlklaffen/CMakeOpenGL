@@ -92,45 +92,47 @@ std::string ResourceOwner::GetSpecificResourceInfo(std::string_view resourceName
 	return "Type = " + ResourceManager::GetTypeTranslator().GetName(Type) + ", Name = " + std::string(resourceName);
 }
 
-void ResourceOwner::PrintMessage(std::string_view type, std::string_view resourceName, std::string_view info) const {
-	std::cout << std::format("{:.<30}({})", std::format("{}: {}", type, info), GetSpecificResourceInfo(resourceName)) << std::endl;
-}
+//void ResourceOwner::PrintMessage(std::string_view type, std::string_view resourceName, std::string_view info) const {
+//	std::cout << std::format("{:.<30}({})", std::format("{}: {}", type, info), GetSpecificResourceInfo(resourceName)) << std::endl;
+//}
+//
+//void ResourceOwner::PrintMessage(std::string_view type, std::string_view info) const {
+//	std::cout << std::format("{}: {}", type, info) << std::endl;
+//}
 
-void ResourceOwner::PrintMessage(std::string_view type, std::string_view info) const {
-	std::cout << std::format("{}: {}", type, info) << std::endl;
-}
-
-bool ResourceOwner::IsIncorrectType(const nlohmann::json& val, std::string_view dataName, JsonType type) const {
-	bool good = false; // check that member data type is correct
-	switch (type) {
-	case JsonType::NUMBER:
-		good = val.is_number(); break;
-	case JsonType::BOOLEAN:
-		good = val.is_boolean(); break;
-	case JsonType::FLOAT:
-		good = val.is_number_float(); break;
-	case JsonType::INTEGER:
-		good = val.is_number_integer(); break;
-	case JsonType::UNSIGNED_INT:
-		good = val.is_number_unsigned(); break;
-	case JsonType::STRING:
-		good = val.is_string(); break;
-	case JsonType::OBJECT:
-		good = val.is_object(); break;
-	case JsonType::ARRAY:
-		good = val.is_array(); break;
-	}
-
-	if (good)
-		return false;
-
-	PrintMessage("ERROR", std::format("Failed construction when trying to parse member \"{}\"", dataName));
-
-	return true;
-}
+//bool ResourceOwner::IsIncorrectType(const nlohmann::json& val, std::string_view dataName, JsonType type) const {
+//	bool good = false; // check that member data type is correct
+//	switch (type) {
+//	case JsonType::NUMBER:
+//		good = val.is_number(); break;
+//	case JsonType::BOOLEAN:
+//		good = val.is_boolean(); break;
+//	case JsonType::FLOAT:
+//		good = val.is_number_float(); break;
+//	case JsonType::INTEGER:
+//		good = val.is_number_integer(); break;
+//	case JsonType::UNSIGNED_INT:
+//		good = val.is_number_unsigned(); break;
+//	case JsonType::STRING:
+//		good = val.is_string(); break;
+//	case JsonType::OBJECT:
+//		good = val.is_object(); break;
+//	case JsonType::ARRAY:
+//		good = val.is_array(); break;
+//	}
+//
+//	if (good)
+//		return false;
+//
+//	PrintMessage("ERROR", std::format("Failed construction when trying to parse member \"{}\"", dataName));
+//
+//	return true;
+//}
 
 bool ResourceOwner::HandleIfInvalid(const nlohmann::json& base, std::string_view dataName, JsonType type, bool hasDefault) const {
 	nlohmann::json::const_iterator it = base.find(dataName);
+
+	nlohmann::detail::value_t::
 
 	if (it == base.end()) {
 		if (hasDefault) // if member has a default value, don't worry if it's not specified
@@ -158,6 +160,6 @@ bool ResourceOwner::DependenciesLoaded(std::string_view name) const {
 	return ResourceManager::ResourceBatchLoaded(optionalBatch.value()); // TODO: Test if all dependencies are loaded recursively, not just surface level
 }
 
-std::optional<SetBatch<ResourceType>> ResourceOwner::GetDependenciesFromJson(const nlohmann::json& data) const {
+SetBatch<ResourceType> ResourceOwner::GetDependenciesFromJson(const nlohmann::json& data) const {
 	return SetBatch<ResourceType>{};
 }

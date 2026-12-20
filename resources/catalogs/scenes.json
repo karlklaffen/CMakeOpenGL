@@ -9,43 +9,55 @@
                 "color": [ 100.0, 100.0, 100.0 ]
             }
         ],
-        "cameras": [
-            //{
-            //    //"name": "CAM",
-            //    "transform": {
-            //        "translation": [ 0.0, 0.0, 0.0 ],
-            //        "rotation": {
-            //            "vector": [ 1.0, 0.0, 0.0 ],
-            //            "angle": 90.0
-            //        },
-            //        "scale": [ 2.0, 2.0, 2.0 ]
-            //    },
-            //    "fov": 45.0
-            //}
-            {
-                "pos": [ 0.0, 0.0, 0.0 ],
-                "yaw": 0.0,
-                "pitch": 0.0,
-                "zoom": 45.0
-            }
-        ],
         "objects": [
-            //{
-            //    "name": "ABCD",
-            //    "model": "UTILITY_BOX",
-            //    "transform": {
-            //        "translation": [ 0.0, 0.0, 0.0 ],
-            //        "rotation": {
-            //            "vector": [ 1.0, 0.0, 0.0 ],
-            //            "angle": 90.0
-            //        },
-            //        "scale": [ 2.0, 2.0, 2.0 ]
-            //    }
-            //    //"outlining": {
-            //    //    "stroke width": 5.0
-            //    //}
-            //}
-        ],
+            {
+                "transform": {
+                    "translation": [ 0.0, 0.0, 0.0 ],
+                    "rotation": [ 0.0, 0.0, 0.0 ],
+                    "scale": [ 1.0, 1.0, 1.0 ]
+                },
+                "camera": {
+                    "zoom": 45.0
+                }
+            }
+        ]
+        //"cameras": [
+        //    //{
+        //    //    //"name": "CAM",
+        //    //    "transform": {
+        //    //        "translation": [ 0.0, 0.0, 0.0 ],
+        //    //        "rotation": {
+        //    //            "vector": [ 1.0, 0.0, 0.0 ],
+        //    //            "angle": 90.0
+        //    //        },
+        //    //        "scale": [ 2.0, 2.0, 2.0 ]
+        //    //    },
+        //    //    "fov": 45.0
+        //    //}
+        //    {
+        //        "pos": [ 0.0, 0.0, 0.0 ],
+        //        "yaw": 0.0,
+        //        "pitch": 0.0,
+        //        "zoom": 45.0
+        //    }
+        //],
+        //"objects": [
+        //    //{
+        //    //    "name": "ABCD",
+        //    //    "model": "UTILITY_BOX",
+        //    //    "transform": {
+        //    //        "translation": [ 0.0, 0.0, 0.0 ],
+        //    //        "rotation": {
+        //    //            "vector": [ 1.0, 0.0, 0.0 ],
+        //    //            "angle": 90.0
+        //    //        },
+        //    //        "scale": [ 2.0, 2.0, 2.0 ]
+        //    //    }
+        //    //    //"outlining": {
+        //    //    //    "stroke width": 5.0
+        //    //    //}
+        //    //}
+        //],
         "skyboxes": [
             "LAKE"
         ]

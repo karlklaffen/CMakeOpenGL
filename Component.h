@@ -1,4 +1,5 @@
 #include "glm/glm.hpp"
+#include "json.hpp"
 
 #include <set>
 #include <typeinfo>
@@ -10,11 +11,6 @@ public:
     Component() {
         
     }
-
-    void Update() {
-
-    }
-
 };
 
 class Transform3D : public Component {
@@ -23,6 +19,10 @@ public:
 
     Transform3D(glm::vec3 _translation, glm::quat _rotation, glm::vec3 _scale)
         : Translation{ _translation }, Rotation{ _rotation }, Scale{ _scale } {
+
+    }
+
+    Transform3D(const nlohmann::json& json) {
 
     }
 
@@ -149,12 +149,12 @@ public:
         Zoom = zoom;
     }
 
-    void SetNear(float near) {
-        Near = near;
+    void SetNear(float _near) {
+        Near = _near;
     }
 
-    void SetFar(float far) {
-        Far = far;
+    void SetFar(float _far) {
+        Far = _far;
     }
 
     void SetAspect(float aspect) {
@@ -193,4 +193,21 @@ private:
     float Near;
     float Far;
     float Aspect;
+};
+
+class ModelRenderer : public Component {
+
+public:
+
+    ModelRenderer(const std::string& modelSource) : ModelSource{ modelSource } {
+
+    }
+
+    std::string GetModelSource() {
+        return ModelSource;
+    }
+
+private:
+
+    std::string ModelSource;
 };

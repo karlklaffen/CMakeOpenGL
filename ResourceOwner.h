@@ -67,15 +67,15 @@ protected:
 	//std::string GetTypeString() const;
 	std::string GetSpecificResourceInfo(std::string_view resourceName) const;
 
-	void PrintMessage(std::string_view type, std::string_view resourceName, std::string_view info) const;
-	void PrintMessage(std::string_view type, std::string_view info) const;
+	/*void PrintMessage(std::string_view type, std::string_view resourceName, std::string_view info) const;
+	void PrintMessage(std::string_view type, std::string_view info) const;*/
 
-	bool IsIncorrectType(const nlohmann::json& val, std::string_view dataName, JsonType type) const;
+	//bool IsIncorrectType(const nlohmann::json& val, std::string_view dataName, JsonType type) const;
 	bool HandleIfInvalid(const nlohmann::json& base, std::string_view dataName, JsonType type, bool hasDefault) const;
 
 	bool DependenciesLoaded(std::string_view name) const;
 
-	virtual std::optional<SetBatch<ResourceType>> GetDependenciesFromJson(const nlohmann::json& data) const;
+	virtual SetBatch<ResourceType> GetDependenciesFromJson(const nlohmann::json& data) const;
 
 	std::filesystem::path CatalogFolderPath;
 	std::string Identifier;
@@ -116,6 +116,7 @@ protected:
 		if (it == base.end()) {
 			if (hasDefault) // if member has a default value, don't worry if it's not specified
 				return false;
+
 
 			PrintMessage("ERROR", std::format("Failed construction when trying to find required member {}", dataName));
 			return true; // if no default, error
@@ -192,6 +193,11 @@ protected:
 		}
 
 		return false;
+	}
+
+	template<typename... Args>
+	void ThrowInvalidError(const std::string& templateMessage, Args... args) {
+		throw std::runtime_error(std::format(templateMessage, args));
 	}
 
 };

@@ -1,0 +1,30 @@
+{
+    "name": "S_LAKE",
+    "lighting": "PBR",
+    "fog": false,
+    "|background|": [ 0.0, 0.0, 0.0 ],
+    "lights": [
+        {
+            "|pos|": [ 0.0, 0.0, 0.0 ],
+            "|color|": [ 100.0, 100.0, 100.0 ]
+        }
+    ],
+    "objects": [
+        {
+            "transform": {
+                "|translation|": [ 0.0, 0.0, 0.0 ],
+                "|rotation|": [ 0.0, 0.0, 0.0 ],
+                "|scale|": [ 1.0, 1.0, 1.0 ]
+            },
+            "camera": {
+                "zoom": 45.0
+            }
+        }
+    ],
+    "skyboxes": [
+        "LAKE"
+    ]
+}
+
+// |array_name| = strict array size
+// <name> = optional field
