@@ -31,28 +31,14 @@ bool ResourceOwner::TryUnloadMultiple(const std::unordered_set<std::string>& nam
 	return concern;
 }
 
-bool ResourceOwner::TryReloadMultiple(const std::unordered_set<std::string>& names) {
+bool ResourceOwner::TryReloadMultiple(const std::unordered_set<std::string>& names, bool allowFirstLoad) {
 	bool concern = false;
 	for (std::string_view name : names)
-		if (TryReload(name))
+		if (TryReload(name, allowFirstLoad))
 			concern = true;
 
 	return concern;
 }
-
-//nlohmann::json ResourceOwner::GetData(std::string_view name) const {
-//	std::ifstream file(CatalogPath);
-//	nlohmann::json data = nlohmann::json::parse(file, nullptr, true, true);
-//
-//	for (const auto& [jsonName, resourceJson] : data.items()) {
-//
-//		if (jsonName == name) {
-//			return resourceJson;
-//		}
-//	}
-//
-//	return nullptr;
-//}
 
 nlohmann::json ResourceOwner::GetDataFromFile(const std::filesystem::path& path) const {
 	std::ifstream file(path);
@@ -92,64 +78,6 @@ std::string ResourceOwner::GetSpecificResourceInfo(std::string_view resourceName
 	return "Type = " + ResourceManager::GetTypeTranslator().GetName(Type) + ", Name = " + std::string(resourceName);
 }
 
-//void ResourceOwner::PrintMessage(std::string_view type, std::string_view resourceName, std::string_view info) const {
-//	std::cout << std::format("{:.<30}({})", std::format("{}: {}", type, info), GetSpecificResourceInfo(resourceName)) << std::endl;
-//}
-//
-//void ResourceOwner::PrintMessage(std::string_view type, std::string_view info) const {
-//	std::cout << std::format("{}: {}", type, info) << std::endl;
-//}
-
-//bool ResourceOwner::IsIncorrectType(const nlohmann::json& val, std::string_view dataName, JsonType type) const {
-//	bool good = false; // check that member data type is correct
-//	switch (type) {
-//	case JsonType::NUMBER:
-//		good = val.is_number(); break;
-//	case JsonType::BOOLEAN:
-//		good = val.is_boolean(); break;
-//	case JsonType::FLOAT:
-//		good = val.is_number_float(); break;
-//	case JsonType::INTEGER:
-//		good = val.is_number_integer(); break;
-//	case JsonType::UNSIGNED_INT:
-//		good = val.is_number_unsigned(); break;
-//	case JsonType::STRING:
-//		good = val.is_string(); break;
-//	case JsonType::OBJECT:
-//		good = val.is_object(); break;
-//	case JsonType::ARRAY:
-//		good = val.is_array(); break;
-//	}
-//
-//	if (good)
-//		return false;
-//
-//	PrintMessage("ERROR", std::format("Failed construction when trying to parse member \"{}\"", dataName));
-//
-//	return true;
-//}
-
-bool ResourceOwner::HandleIfInvalid(const nlohmann::json& base, std::string_view dataName, JsonType type, bool hasDefault) const {
-	nlohmann::json::const_iterator it = base.find(dataName);
-
-	nlohmann::detail::value_t::
-
-	if (it == base.end()) {
-		if (hasDefault) // if member has a default value, don't worry if it's not specified
-			return false;
-
-		PrintMessage("ERROR", std::format("Failed construction when trying to find required member {}", dataName));
-		return true; // if no default, error
-	}
-
-	const nlohmann::json& val = it.value();
-
-	if (IsIncorrectType(it.value(), dataName, type))
-		return true;
-
-	return false;
-}
-
 bool ResourceOwner::DependenciesLoaded(std::string_view name) const {
 	std::optional<SetBatch<ResourceType>> optionalBatch = GetDependencies(name);
 
@@ -163,3 +91,4 @@ bool ResourceOwner::DependenciesLoaded(std::string_view name) const {
 SetBatch<ResourceType> ResourceOwner::GetDependenciesFromJson(const nlohmann::json& data) const {
 	return SetBatch<ResourceType>{};
 }
+

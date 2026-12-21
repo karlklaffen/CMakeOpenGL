@@ -1,6 +1,9 @@
+#pragma once
+
 #include <vector>
 #include <bitset>
 #include <unordered_map>
+#include <format>
 
 #include "json.hpp"
 #include "Utils.h"
@@ -8,24 +11,6 @@
 class Jason {
 
 public:
-
-	/*struct JsonEntry {
-		std::string name;
-		bool optional;
-		bool fixedSize;
-	};
-
-	void Parse(const nlohmann::json& jsonTemplate) {
-		std::vector<nlohmann::json::const_iterator> required{};
-		std::vector<nlohmann::json::const_iterator> optional{};
-
-		for (const nlohmann::json::const_iterator& it : jsonTemplate) {
-			switch (it->type) {
-			case nlohmann::detail::value_t::array:
-				it->
-			}
-		}
-	}*/
 
 	template<typename T>
 	static bool IsCorrectType(const nlohmann::json& json) {
@@ -46,14 +31,24 @@ public:
 		return val;
 	}
 
-	template<typename T, typename... Args>
-	static T GetFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args... args) {
+	/*template<typename T, typename... Args>
+	static T GetFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args&&... args) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			return T{ args };
+			return T{ std::forward<Args>(args)... };
 
-		return GetFromField(base, fieldName);
+		return GetFromField<T>(base, fieldName);
+	}*/
+
+	template<typename T>
+	static T GetFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, const T& t) {
+		nlohmann::json::const_iterator it{ base.find(fieldName) };
+
+		if (it == base.end())
+			return t;
+
+		return GetFromField<T>(base, fieldName);
 	}
 
 	template<typename T, typename V>
@@ -65,7 +60,7 @@ public:
 
 		T val{ GetFromField<T>(base, fieldName) };
 
-		std::unordered_map<T, V>::const_iterator mapIt{ mapping.find(val) };
+		auto mapIt{ mapping.find(val) };
 
 		if (mapIt == mapping.cend())
 			ThrowError("{} value not present in mapping", fieldName);
@@ -73,16 +68,33 @@ public:
 		return mapIt->second;
 	}
 
-	template<typename T, typename V, typename... Args>
-	static V GetFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, Args... args) {
+	/*template<typename T, typename V, typename... Args>
+	static V GetFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, Args&&... args) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			return V{ args };
+			return V{ std::forward<Args>(args)... };
 
 		T val{ GetFromField<T>(base, fieldName) };
 
-		std::unordered_map<T, V>::const_iterator mapIt{ mapping.find(val) };
+		auto mapIt{ mapping.find(val) };
+
+		if (mapIt == mapping.cend())
+			ThrowError("{} value not present in mapping", fieldName);
+
+		return mapIt->second;
+	}*/
+
+	template<typename T, typename V>
+	static V GetFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, const V& v) {
+		nlohmann::json::const_iterator it{ base.find(fieldName) };
+
+		if (it == base.end())
+			return v;
+
+		T val{ GetFromField<T>(base, fieldName) };
+
+		auto mapIt{ mapping.find(val) };
 
 		if (mapIt == mapping.cend())
 			ThrowError("{} value not present in mapping", fieldName);
@@ -113,12 +125,22 @@ public:
 		return vec;
 	}
 
-	template<typename T, typename... Args>
-	static std::vector<T> GetVectorFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args... args) {
+	/*template<typename T, typename... Args>
+	static std::vector<T> GetVectorFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args&&... args) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			return std::vector<T>{args};
+			return std::vector<T>{std::forward<Args>(args)...};
+
+		return GetVectorFromField<T>(base, fieldName);
+	}*/
+
+	template<typename T>
+	static std::vector<T> GetVectorFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, const std::vector<T>& v = {}) {
+		nlohmann::json::const_iterator it{ base.find(fieldName) };
+
+		if (it == base.end())
+			return v;
 
 		return GetVectorFromField<T>(base, fieldName);
 	}
@@ -138,14 +160,14 @@ public:
 
 		size_t i{ 0 };
 		for (const nlohmann::json& element : val) {
-			std::string elementName{ std::format("{}[{}]", fieldName, i) }
+			std::string elementName{ std::format("{}[{}]", fieldName, i) };
 
 			ValidateType<T>(element, elementName);
 
-			std::unordered_map<T, V>::const_iterator mapIt{ mapping.find(element) };
+			auto mapIt{ mapping.find(element) };
 
 			if (mapIt == mapping.cend())
-				ThrowNotPresentInMapError("{} value not present in mapping", elementName);
+				ThrowNotInMappingError("{} value not present in mapping", elementName);
 
 			vec.push_back(mapIt->second);
 			++i;
@@ -154,12 +176,22 @@ public:
 		return vec;
 	}
 
-	template<typename T, typename V, typename... Args>
+	/*template<typename T, typename V, typename... Args>
 	static std::vector<V> GetVectorFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, Args... args) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
 			return V{ args };
+
+		return GetVectorFromFieldAndMap<T, V>(base, fieldName, mapping);
+	}*/
+
+	template<typename T, typename V>
+	static std::vector<V> GetVectorFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, const std::vector<V>& v) {
+		nlohmann::json::const_iterator it{ base.find(fieldName) };
+
+		if (it == base.end())
+			return v;
 
 		return GetVectorFromFieldAndMap<T, V>(base, fieldName, mapping);
 	}
@@ -180,19 +212,28 @@ public:
 		size_t i{ 0 };
 		for (const nlohmann::json& element : val) {
 			ValidateType<T>(element, std::format("{}[{}]", fieldName, i));
-			arr[i] = element;
-			++i;
+			arr[i++] = element;
 		}
 
-		return vec;
+		return arr;
 	}
 
-	template<typename T, int N, typename... Args>
-	static std::array<T, N> GetArrayFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args... args) {
+	/*template<typename T, int N, typename... Args>
+	static std::array<T, N> GetArrayFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, Args&&... args) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			return std::array<T, N>{args};
+			return std::array<T, N>{std::forward<Args>(args)...};
+
+		return GetArrayFromField<T, N>(base, fieldName);
+	}*/
+
+	template<typename T, int N>
+	static std::array<T, N> GetArrayFromFieldOptional(const nlohmann::json& base, std::string_view fieldName, const std::array<T, N>& arr) {
+		nlohmann::json::const_iterator it{ base.find(fieldName) };
+
+		if (it == base.end())
+			return arr;
 
 		return GetArrayFromField<T, N>(base, fieldName);
 	}
@@ -212,45 +253,43 @@ public:
 
 		size_t i{ 0 };
 		for (const nlohmann::json& element : val) {
-			std::string elementName{ std::format("{}[{}]", fieldName, i) }
+			std::string elementName{ std::format("{}[{}]", fieldName, i) };
 
 			ValidateType<T>(element, elementName);
 
-			std::unordered_map<T, V>::const_iterator mapIt{ mapping.find(element) };
+			auto mapIt{ mapping.find(element) };
 
 			if (mapIt == mapping.cend())
-				ThrowNotInMappingError(elementName)
+				ThrowNotInMappingError(elementName);
 
-			vec[i] = mapIt->second;
-			++i;
+			arr[i++] = mapIt->second;
 		}
 
-		return vec;
+		return arr;
 	}
 
-	template<typename T, typename V, int N, typename... Args>
-	static std::array<V, N> GetArrayFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, Args... args) {
+	template<typename T, typename V, int N>
+	static std::array<V, N> GetArrayFromFieldAndMapOptional(const nlohmann::json& base, std::string_view fieldName, const std::unordered_map<T, V>& mapping, const std::array<V, N>& arr) {
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			return V{ args };
+			return arr;
 
 		return GetArrayFromFieldAndMap(base, fieldName, mapping);
 	}
 
 	template<typename T>
 	static nlohmann::detail::value_t GetJsonType() {
-		throw std::runtime_error("JSON type not specified");
-	}
 
-	template<typename U, int N>
-	static nlohmann::detail::value_t GetJsonType<std::array<U, N>>() {
-		return nlohmann::detail::value_t::array;
-	}
-	
-	template<int N>
-	static nlohmann::detail::value_t GetJsonType<std::bitset<N>>() {
-		return nlohmann::detail::value_t::binary;
+		if constexpr (Utils::IsStdArray<T>::value) {
+			return nlohmann::detail::value_t::array;
+		}
+		
+		if constexpr (Utils::IsBitset<T>::value) {
+			return nlohmann::detail::value_t::binary;
+		}
+
+		throw std::runtime_error("JSON type not specified");
 	}
 
 	template<>
@@ -315,8 +354,9 @@ public:
 	private:
 
 		template<typename... Args>
-		static void ThrowError(const std::string& templateStr, Args... args) {
-			throw std::runtime_error("JSON Parse Error: " + std::format(templateStr, args));
+		static void ThrowError(const std::string& templateStr, Args&&... args) {
+			//throw std::runtime_error("JSON Parse Error: " + Utils::Format(templateStr, std::forward<Args>(args)...));
+			throw std::runtime_error("");
 		}
 
 		static void ThrowNotPresentError(std::string_view fieldName) {
@@ -332,11 +372,11 @@ public:
 		}
 
 		template<typename T>
-		void ValidateType(const nlohmann::json& json, std::string_view fieldName) {
-			ValidateType(json, GetJsonType<T>());
+		static void ValidateType(const nlohmann::json& json, std::string_view fieldName) {
+			ValidateType(json, GetJsonType<T>(), fieldName);
 		}
 
-		void ValidateType(const nlohmann::json& json, nlohmann::detail::value_t expectedType, std::string_view fieldName) {
+		static void ValidateType(const nlohmann::json& json, nlohmann::detail::value_t expectedType, std::string_view fieldName) {
 			nlohmann::detail::value_t actualType{ json.type() };
 
 			if (expectedType != actualType)

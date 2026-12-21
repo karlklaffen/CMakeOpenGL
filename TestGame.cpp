@@ -98,32 +98,33 @@ void TestGame::Update() {
 		if (Engine.InterfaceEnabled("I_SCENE")) {
 
 			Camera& activeCamera = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName()).GetActiveCamera();
-			const glm::vec3& forward = activeCamera.GetFPSForward();
-			const glm::vec3& right = activeCamera.GetFPSRight();
+			Transform3D& cameraTransform{ activeCamera.GetTransform() };
+			const glm::vec3& forward = cameraTransform.GetFPSForward();
+			const glm::vec3& right = cameraTransform.GetFPSRight();
 			const glm::vec3& up = glm::vec3(0.0f, 1.0f, 0.0f);
 
 			float dt = Engine.GetDeltaTime();
 
 			if (Engine.KeyHeld(GLEnums::Key::W)) {
-				activeCamera.Move(CameraMoveSpeed * forward * dt);
+				cameraTransform.Move(CameraMoveSpeed * forward * dt);
 			}
 			if (Engine.KeyHeld(GLEnums::Key::S)) {
-				activeCamera.Move(-CameraMoveSpeed * forward * dt);
+				cameraTransform.Move(-CameraMoveSpeed * forward * dt);
 			}
 			if (Engine.KeyHeld(GLEnums::Key::D)) {
-				activeCamera.Move(CameraMoveSpeed * right * dt);
+				cameraTransform.Move(CameraMoveSpeed * right * dt);
 			}
 			if (Engine.KeyHeld(GLEnums::Key::A)) {
-				activeCamera.Move(-CameraMoveSpeed * right * dt);
+				cameraTransform.Move(-CameraMoveSpeed * right * dt);
 			}
 			if (Engine.KeyHeld(GLEnums::Key::SPACE)) {
-				activeCamera.Move(CameraMoveSpeed * up * dt);
+				cameraTransform.Move(CameraMoveSpeed * up * dt);
 			}
 			if (Engine.KeyHeld(GLEnums::Key::LEFT_SHIFT) || Engine.KeyHeld(GLEnums::Key::RIGHT_SHIFT)) {
-				activeCamera.Move(-CameraMoveSpeed * up * dt);
+				cameraTransform.Move(-CameraMoveSpeed * up * dt);
 			}
 
-			const glm::vec3& pos = activeCamera.GetPos();
+			const glm::vec3& pos = cameraTransform.GetTranslation();
 
 			std::string fpsString = std::format("FPS: {}", std::to_string(1 / Engine.GetDeltaTime()));
 			std::string posString = std::format("POS: ({}, {}, {})", std::to_string(pos.x), std::to_string(pos.y), std::to_string(pos.z));
@@ -207,7 +208,8 @@ void TestGame::MouseButtonCallback(GLEnums::MouseButton button, bool press, int 
 			if (press) {
 				Scene& scene = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName());
 				const Camera& cam = scene.GetActiveCamera();
-				std::optional<Scene::MeshPick> pick = scene.TryMousePick(cam.GetPos(), cam.GetForward());
+				const Transform3D& transform{ cam.GetTransform() };
+				std::optional<Scene::MeshPick> pick = scene.TryMousePick(transform.GetTranslation(), transform.GetForward());
 				if (pick.has_value())
 					scene.ToggleObjectOutline(pick.value().Name);
 			}

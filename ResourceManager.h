@@ -42,13 +42,8 @@ public:
 	static bool SmartEnumerateSpecific(ResourceType type, const std::unordered_set<std::string>& names, LoadType loadType);
 
 	static bool SmartUnloadLoad(const SetBatch<ResourceType>& load, const SetBatch<ResourceType>& all);
-	/*static bool SmartLoad(const SetBatch<ResourceType>& batch, std::optional<ResourceType> executeType = {});
-	static bool SmartUnload(const SetBatch<ResourceType>& batch, std::optional<ResourceType> executeT);
-	static bool SmartReload(const SetBatch<ResourceType>& batch);*/
 
 	static bool UnloadAll();
-
-	//static bool ExecuteOnAllOfType(const SetBatch<ResourceType>& batch, ResourceType type, const std::function<bool(const SetBatch<ResourceType>& batch)>& func);
 
 	static bool ResourceBatchLoaded(const SetBatch<ResourceType>& batch);
 

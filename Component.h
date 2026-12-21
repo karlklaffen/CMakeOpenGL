@@ -1,19 +1,49 @@
+#pragma once
+
 #include "glm/glm.hpp"
 #include "json.hpp"
 
 #include <set>
 #include <typeinfo>
 
+// move this namespace into its own file
+namespace SystemTypes {
+    using EntityID = uint16_t;
+    using ComponentID = uint16_t;
+}
+
+class SystemManager;
+
+template<typename T>
 class Component {
+
+    friend SystemManager;
+
+protected:
+
+    static void Register(SystemTypes::ComponentID& nextID) {
+        CompID = nextID++;
+        Registered = true;
+    }
+
+    static SystemTypes::ComponentID GetID() {
+        return CompID;
+    }
+
+private:
+
+    static bool Registered;
+    static SystemTypes::ComponentID CompID;
 
 public:
 
     Component() {
-        
+        if (!Registered)
+            throw std::runtime_error("Component not registered yet");
     }
 };
 
-class Transform3D : public Component {
+class Transform3D : public Component<Transform3D> {
 
 public:
 
@@ -22,11 +52,6 @@ public:
 
     }
 
-    Transform3D(const nlohmann::json& json) {
-
-    }
-
-    // do we need rot angle?
     Transform3D(glm::vec3 _translation, glm::vec3 _eulerAngles, glm::vec3 _scale)
         : Translation{ _translation }, Rotation{_eulerAngles}, Scale{_scale} {
 
@@ -111,6 +136,20 @@ public:
         return glm::normalize(glm::vec3(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch)));
     }
 
+    glm::vec3 GetRight() const {
+        return glm::normalize(glm::cross(GetForward(), glm::vec3(0.0f, 1.0f, 0.0f)));
+    }
+
+    glm::vec3 GetFPSForward() const {
+        glm::vec3 forward{ GetForward() };
+        return glm::normalize(glm::vec3{ forward.x, 0.0f, forward.z });
+    }
+
+    glm::vec3 GetFPSRight() const {
+        glm::vec3 right{ GetRight() };
+        return glm::normalize(glm::vec3{ right.x, 0.0f, right.z });
+    }
+
     glm::vec3 GetUp() const {
         return glm::vec3{ 0.0f, 1.0f, 0.0f };
     }
@@ -129,6 +168,10 @@ public:
         return mat;
     }
 
+    void Move(glm::vec3 offset) {
+        Translation += offset;
+    }
+
 private:
 
     glm::vec3 Translation;
@@ -136,7 +179,7 @@ private:
     glm::vec3 Scale;
 };
 
-class Camera : public Component {
+class Camera : public Component<Camera> {
 
 public:
 
@@ -195,7 +238,7 @@ private:
     float Aspect;
 };
 
-class ModelRenderer : public Component {
+class ModelRenderer : public Component<ModelRenderer> {
 
 public:
 

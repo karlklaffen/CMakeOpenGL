@@ -10,29 +10,19 @@ class ResourceHolder : public ResourceOwner {
 	// T must derive from Resource
 	static_assert(std::is_base_of<NotCopyable, T>::value);
 
-	bool TryCreate(std::string_view name) {
+	void Create(std::string_view name) {
 		nlohmann::json data = GetData(name);
 
-		if (data == nullptr) {
-			// resource data not in file
-			PrintMessage("ERROR", name, "Could not find resource data in file");
-			return true;
-		}
+		if (data == nullptr)
+			ThrowError("Could not find resource data for {} in file", name);
 
-		if (!DependenciesLoaded(name)) {
-			PrintMessage("ERROR", name, "Dependencies not loaded");
-			return true;
-		}
+		if (!DependenciesLoaded(name))
+			ThrowError("Dependencies not loaded for {}", name);
 
-		std::optional<T> resource = Construct(data);
+		T resource{ Construct(data) };
 
-		if (resource.has_value()) {
-			Resources.try_emplace(std::string(name), std::move(resource.value()));
-			PrintMessage("INFO", name, "LOADED");
-			return false;
-		}
-
-		return true;
+		Resources.try_emplace(std::string(name), std::move(resource));
+		PrintMessage("{} created", name);
 	}
 
 public:
@@ -42,61 +32,60 @@ public:
 	}
 
 	// tries to load resource from json file
+	// returns true if loaded for first time, returns false if already loaded and doesn't need to
 	bool TryLoad(std::string_view name) override {
 		auto it = Resources.find(std::string(name));
 
-		PrintMessage("INFO", name, "Trying to load");
+		PrintMessage("Trying to load {}", name);
 
 		if (it != Resources.end()) {
 			// resource already loaded
-			return true;
+			PrintMessage("{} already loaded", name);
+			return false;
 		}
 
-		return TryCreate(name);
+		Create(name);
+
+		PrintMessage("{} loaded", name);
+
+		return true;
 	}
 
 	bool TryUnload(std::string_view name) override {
 		auto it = Resources.find(std::string(name));
 
 		if (it == Resources.end())
-			return true;
+			return false;
 
 		Resources.erase(it);
 
-		return false;
+		return true;
 	}
 
-	bool TryReload(std::string_view name) override {
+	// returns true if first load
+	bool TryReload(std::string_view name, bool allowFirstLoad = true) override {
 		auto it = Resources.find(std::string(name));
 
-		if (it == Resources.end())
+		if (it == Resources.end()) {
+			if (!allowFirstLoad)
+				ThrowError("{} not yet loaded when attempting reload", name);
+
+			TryLoad(name);
+			
 			return true;
+		}
 
 		Resources.erase(it);
 
-		return TryCreate(name);
-	}
+		Create(name);
 
-	bool TryReloadAll() override {
-
-		bool concern = false;
-
-		std::unordered_set<std::string> names;
-
-		for (const auto& [name, resource] : Resources)
-			names.insert(name);
-
-		for (std::string_view name : names)
-			if (TryReload(name))
-				concern = true;
-
-		return concern;
+		return false;
 	}
 
 	bool TryUnloadAll() override {
 		Resources.clear();
 
-		return false;
+		return true;
 	}
 
 	bool IsLoaded(std::string_view name) const override {
@@ -115,6 +104,29 @@ protected:
 	virtual T Construct(const nlohmann::json& data) const = 0;
 
 	std::unordered_map<std::string, T> Resources;
+
+private:
+
+	template<typename... Args>
+	void ThrowError(std::string_view msg, Args&&... args) {
+		//Utils::ThrowFormattedError("Resource Error: {}", Utils::Format(msg, std::forward<Args>(args)...));
+		throw std::runtime_error("");
+	}
+
+	template<typename... Args>
+	void PrintMessage(std::string_view msg, Args&&... args) {
+		//std::cout << "Resource Message: " << Utils::Format(msg, std::forward<Args>(args)...) << std::endl;
+		throw std::runtime_error("");
+	}
+
+	virtual std::unordered_set<std::string> GetResourceNames() const override {
+		std::unordered_set<std::string> names;
+
+		for (const auto& [name, resource] : Resources)
+			names.insert(name);
+
+		return names;
+	}
 
 };
 

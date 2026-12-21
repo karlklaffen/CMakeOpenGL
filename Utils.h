@@ -9,13 +9,17 @@
 #include <sstream>
 #include <set>
 #include <format>
+#include <type_traits>
+#include <bitset>
 
 #define GLM_ENABLE_EXPERIMENTAL
 
 #include <glm/glm.hpp>
 #include <glm/gtx/string_cast.hpp>
 
-namespace Utils { // put some of these into their own files
+class Utils { // put some of these into their own files
+
+public:
 
 	enum class ErrorReturn {
 		NONE,
@@ -76,7 +80,7 @@ namespace Utils { // put some of these into their own files
 	}
 
 	template<typename T>
-	bool ContainsContainer(T smaller, T larger) {
+	static bool ContainsContainer(T smaller, T larger) {
 
 		for (const auto& val : smaller) {
 			if (!larger.contains(val))
@@ -148,62 +152,103 @@ namespace Utils { // put some of these into their own files
 		return vec;
 	}
 
-	template<typename T, size_t N, size_t S>
-	std::ostream& operator<<(std::ostream& stream, const glm::mat<N, S, T> mat) {
-		stream << glm::to_string(mat);
-		return stream;
+	template<typename T>
+	struct IsStdArray : std::false_type {};
+
+	template<typename U, int N>
+	struct IsStdArray<std::array<U, N>> : std::true_type {};
+
+	template<typename T>
+	struct IsVector : std::false_type {};
+
+	template<typename U>
+	struct IsVector<std::vector<U>> : std::true_type {};
+
+	template<typename T>
+	struct IsBitset : std::false_type {};
+
+	template<int N>
+	struct IsBitset<std::bitset<N>> : std::true_type {};
+
+	// credit to https://www.reddit.com/r/cpp_questions/comments/8yqr9a/sfinae_is_std_array/
+
+	static std::vector<size_t> StringMultipleFind(std::string_view whole, std::string_view part) {
+		size_t start{ 0 };
+
+		std::vector<size_t> idxs{};
+
+		while (start < whole.size()) {
+			size_t foundIdx{ whole.find(part, start) };
+
+			if (foundIdx == std::string_view::npos)
+				return idxs;
+
+			idxs.push_back(foundIdx);
+			start = foundIdx + 1;
+		}
+
+		return idxs;
 	}
 
-	/*template<typename T, typename U>
-	static std::string ToString(const std::pair<T, U>& pair) {
-		return pair.first + ": " + pair.second;
-	}*/
+	template<typename... Args>
+	static void ThrowFormattedError(std::string_view templateStr, Args&&... args) {
+		//throw std::runtime_error(Format(templateStr, std::forward<Args>(args)...));
+	}
 
-	/*template<typename T>
-	static std::string ContainerToString(T con) {
-		if (con.empty())
-			return "(empty)";
-		auto pen = std::prev(con.end());
-		std::string s = "(";
-		for (auto it = con.begin(); it != pen; it++) {
-			s += ToString(*it) + ", ";
+	static std::string ReplaceTargetWithStrings(std::string_view templateStr, std::string_view target, const std::vector<std::string_view>& replaceStrs) {
+		std::vector<size_t> replaceIdxs{ StringMultipleFind(templateStr, target) };
+
+		if (replaceStrs.size() != replaceIdxs.size())
+			ThrowFormattedError("Error: too many or too few replaceStrs for format targets");
+
+		if (replaceIdxs.empty())
+			return std::string{ templateStr };
+
+		std::string cur{};
+
+		//"this {} is a {}, hello";
+
+		size_t startIdx{ 0 };
+
+		for (size_t i{ 0 }; i < replaceIdxs.size(); ++i) {
+
+			size_t curIdx{ replaceIdxs.at(i) };
+			cur += templateStr.substr(startIdx, curIdx - startIdx); // add part before replace target
+			cur += replaceStrs.at(i - 1); // add replace target
+			
+			startIdx = curIdx + target.size();
 		}
-		return s + ToString(*pen) + ")";
-	}*/
 
-	
+		cur += templateStr.substr(startIdx);
 
-	//template<typename T>
-	//std::ostream& operator<<(std::ostream& stream, const )
+		return cur;
+	}
 
-	//template<typename T>
-	//static std::string ToString(const std::vector<T>& vec) {
-	//	return ContainerToString(vec);
-	//}
+	// only {} not {0} works aga
+	template<typename... Args>
+	static std::string Format(std::string_view templateStr, Args&&... args) {
+		std::vector<std::string_view> words{};
 
-	//template<typename T>
-	//static std::string ToString(const std::set<T>& set) {
-	//	return ContainerToString(set);
-	//}
+		auto addToWords{
 
-	//template<typename T>
-	//static std::string ToString(const std::unordered_set<T>& set) {
-	//	return ContainerToString(set);
-	//}
+			[&]
 
-	//template<typename T, typename U>
-	//static std::string ToString(const std::unordered_map<T, U>& map) {
-	//	return ContainerToString(map);
-	//}
+			<typename T>
+			(T && t) {
+				words.push_back(std::format("{}", t));
+			}
+		};
 
-	//template<typename T, typename U>
-	//static std::string ToString(const std::map<T, U>& map) {
-	//	return ContainerToString(map);
-	//}
+		// intellisense says this is wrong, ignore it
+		//(addToWords(args), ...);
 
-	//static std::string ToString(const std::ostream& out) {
-	//	std::stringstream ss;
-	//	ss << out.rdbuf();
-	//	return ss.str();
-	//}
+		return ReplaceTargetWithStrings(templateStr, "{}", words);
+	}
+
+};
+
+template<typename T, size_t N, size_t S>
+std::ostream& operator<<(std::ostream& stream, const glm::mat<N, S, T> mat) {
+	stream << glm::to_string(mat);
+	return stream;
 }
