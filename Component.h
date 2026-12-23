@@ -1,25 +1,19 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtc/quaternion.hpp"
 #include "json.hpp"
+
+#include "SystemTypes.h"
 
 #include <set>
 #include <typeinfo>
 
-// move this namespace into its own file
-namespace SystemTypes {
-    using EntityID = uint16_t;
-    using ComponentID = uint16_t;
-}
-
-class SystemManager;
-
 template<typename T>
 class Component {
 
-    friend SystemManager;
-
-protected:
+    friend class SystemManager;
 
     static void Register(SystemTypes::ComponentID& nextID) {
         CompID = nextID++;
@@ -30,10 +24,8 @@ protected:
         return CompID;
     }
 
-private:
-
-    static bool Registered;
-    static SystemTypes::ComponentID CompID;
+    inline static bool Registered;
+    inline static SystemTypes::ComponentID CompID;
 
 public:
 

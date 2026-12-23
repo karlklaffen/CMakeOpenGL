@@ -14,7 +14,6 @@
 #include "ResourceHolders.h"
 
 #include "VertexHelper.h"
-#include "ErrorManager.h"
 #include "Utils.h"
 #include "SmartEnum.h"
 

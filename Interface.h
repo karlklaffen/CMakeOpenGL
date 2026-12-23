@@ -12,7 +12,6 @@
 #include "Texture.h"
 #include "VertexHelper.h"
 #include "NotCopyable.h"
-#include "ErrorManager.h"
 #include "GLEnums.h"
 #include "Utils.h"
 #include "Text.h"

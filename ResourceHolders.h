@@ -8,9 +8,9 @@ template<typename T>
 class ResourceHolder : public ResourceOwner {
 
 	// T must derive from Resource
-	static_assert(std::is_base_of<NotCopyable, T>::value);
+	static_assert(std::is_base_of_v<NotCopyable, T>);
 
-	void Create(std::string_view name) {
+	void CreateInLoaded(std::string_view name) {
 		nlohmann::json data = GetData(name);
 
 		if (data == nullptr)
@@ -21,7 +21,7 @@ class ResourceHolder : public ResourceOwner {
 
 		T resource{ Construct(data) };
 
-		Resources.try_emplace(std::string(name), std::move(resource));
+		LoadedResources.try_emplace(std::string(name), std::move(resource));
 		PrintMessage("{} created", name);
 	}
 
@@ -34,17 +34,17 @@ public:
 	// tries to load resource from json file
 	// returns true if loaded for first time, returns false if already loaded and doesn't need to
 	bool TryLoad(std::string_view name) override {
-		auto it = Resources.find(std::string(name));
+		auto it = LoadedResources.find(std::string(name));
 
 		PrintMessage("Trying to load {}", name);
 
-		if (it != Resources.end()) {
+		if (it != LoadedResources.end()) {
 			// resource already loaded
 			PrintMessage("{} already loaded", name);
 			return false;
 		}
 
-		Create(name);
+		CreateInLoaded(name);
 
 		PrintMessage("{} loaded", name);
 
@@ -52,21 +52,21 @@ public:
 	}
 
 	bool TryUnload(std::string_view name) override {
-		auto it = Resources.find(std::string(name));
+		auto it = LoadedResources.find(std::string(name));
 
-		if (it == Resources.end())
+		if (it == LoadedResources.end())
 			return false;
 
-		Resources.erase(it);
+		LoadedResources.erase(it);
 
 		return true;
 	}
 
 	// returns true if first load
 	bool TryReload(std::string_view name, bool allowFirstLoad = true) override {
-		auto it = Resources.find(std::string(name));
+		auto it = LoadedResources.find(std::string(name));
 
-		if (it == Resources.end()) {
+		if (it == LoadedResources.end()) {
 			if (!allowFirstLoad)
 				ThrowError("{} not yet loaded when attempting reload", name);
 
@@ -75,54 +75,52 @@ public:
 			return true;
 		}
 
-		Resources.erase(it);
+		LoadedResources.erase(it);
 
-		Create(name);
+		CreateInLoaded(name);
 
 		return false;
 	}
 
 	bool TryUnloadAll() override {
-		Resources.clear();
+		LoadedResources.clear();
 
 		return true;
 	}
 
 	bool IsLoaded(std::string_view name) const override {
-		return Resources.contains(std::string(name));
+		return LoadedResources.contains(std::string(name));
 	}
 
 	const T& Get(std::string_view name) const {
-		return Resources.at(std::string(name));
+		return LoadedResources.at(std::string(name));
 	}
 
 	T& Get(std::string_view name) {
-		return Resources.at(std::string(name));
+		return LoadedResources.at(std::string(name));
 	}
 
 protected:
 	virtual T Construct(const nlohmann::json& data) const = 0;
 
-	std::unordered_map<std::string, T> Resources;
+	std::unordered_map<std::string, T> LoadedResources;
 
 private:
 
 	template<typename... Args>
 	void ThrowError(std::string_view msg, Args&&... args) {
-		//Utils::ThrowFormattedError("Resource Error: {}", Utils::Format(msg, std::forward<Args>(args)...));
-		throw std::runtime_error("");
+		Utils::ThrowFormattedError("Resource Error: {}", Utils::Format(msg, std::forward<Args>(args)...));
 	}
 
 	template<typename... Args>
 	void PrintMessage(std::string_view msg, Args&&... args) {
-		//std::cout << "Resource Message: " << Utils::Format(msg, std::forward<Args>(args)...) << std::endl;
-		throw std::runtime_error("");
+		std::cout << "Resource Message: " << Utils::Format(msg, std::forward<Args>(args)...) << std::endl;
 	}
 
-	virtual std::unordered_set<std::string> GetResourceNames() const override {
+	virtual std::unordered_set<std::string> GetLoadedResourceNames() const override {
 		std::unordered_set<std::string> names;
 
-		for (const auto& [name, resource] : Resources)
+		for (const auto& [name, resource] : LoadedResources)
 			names.insert(name);
 
 		return names;
@@ -211,7 +209,6 @@ private:
 	SetBatch<ResourceType> GetDependenciesFromJson(const nlohmann::json& data) const override;
 	Scene Construct(const nlohmann::json& data) const override;
 
-	//std::optional<glm::mat4> ConstructTransform(const nlohmann::json& data) const;
 	Transform3D ConstructTransform3D(const nlohmann::json& data) const;
 	Camera ConstructCamera(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const;
 	ModelRenderer ConstructModelRenderer(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const;

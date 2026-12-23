@@ -14,7 +14,6 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include "Lights.h"
-//#include "Camera.h"
 #include "Cubemap.h"
 #include "NotCopyable.h"
 #include "SystemManager.h"
@@ -43,10 +42,7 @@ public:
 		glm::mat4 Transform;
 	};
 
-	Scene(LightingType lighting, bool fog, glm::vec3 background, const SystemManager& manager, const std::vector<std::string>& skyboxes);
-
-	Scene(const Scene& original) = default;
-	Scene(Scene&& original) = default;
+	Scene(LightingType lighting, bool fog, glm::vec3 background, SystemManager&& manager, const std::vector<std::string>& skyboxes);
 
 	//void AddObject(SceneOb)
 
@@ -86,6 +82,8 @@ public:
 	void MoveCameraBasedOnCursor(double xOffset, double yOffset);
 
 	std::unordered_map<std::string, std::vector<glm::mat4>> GetInstancedModels() const;
+
+	Scene(Scene&&) = default;
 
 	/*NamedEntityManager& GetObjectManager();
 	const NamedEntityManager& GetObjectManager() const;*/

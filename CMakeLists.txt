@@ -18,10 +18,7 @@ add_executable (CMakeOpenGL
 "Application.cpp" "Application.h"
 "Callbackable.h"
 "CallbackManager.h"
-"Camera.cpp" "Camera.h"
 "Cubemap.cpp" "Cubemap.h"
-"EntityManager.h"
-"ErrorManager.cpp" "ErrorManager.h"
 "Field.cpp" "Field.h"
 "Font.cpp" "Font.h"
 "FunctionManager.cpp" "FunctionManager.h"
@@ -32,8 +29,6 @@ add_executable (CMakeOpenGL
 "Interface.cpp" "Interface.h"
 "Lights.h"
 "Logger.h"
-"Mesh.cpp" "Mesh.h"
-"Model.cpp" "Model.h"
 "NotCopyable.cpp" "NotCopyable.h"
 "ResourceBatch.cpp" "ResourceBatch.h"
 "ResourceHolders.cpp" "ResourceHolders.h"
@@ -53,7 +48,12 @@ add_executable (CMakeOpenGL
 "Timer.cpp" "Timer.h"
 "Utils.h"
 "VertexGroup.cpp" "VertexGroup.h"
-"VertexHelper.h" "SceneObject.h" "Transform.h" "Systems.h" "Renderer.cpp" "Renderer.h" "System.h" "System.cpp" "Component.h" "Component.cpp" "Entity.h" "Entity.cpp" "SystemManager.h" "SystemManager.cpp" "Jason.cpp")
+"VertexHelper.h" "SceneObject.h" "Transform.h" "Renderer.cpp" "Renderer.h" "Component.h" "Component.cpp" "SystemManager.h" "SystemManager.cpp" "ComponentGroup.h" "Jason.cpp"
+        TinyModel.cpp
+        TinyModel.h
+        TinyMesh.cpp
+        TinyMesh.h
+        SystemTypes.h)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET CMakeOpenGL PROPERTY CXX_STANDARD 20)
@@ -62,15 +62,17 @@ endif()
 find_package(glm CONFIG REQUIRED)
 find_package(Freetype REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
-find_package(assimp CONFIG REQUIRED)
+#find_package(assimp CONFIG REQUIRED)
 
 target_link_libraries(CMakeOpenGL PRIVATE glm::glm-header-only)
 target_link_libraries(CMakeOpenGL PRIVATE Freetype::Freetype)
 target_link_libraries(CMakeOpenGL PRIVATE glfw)
-target_link_libraries(CMakeOpenGL PRIVATE assimp::assimp)
+#target_link_libraries(CMakeOpenGL PRIVATE assimp::assimp)
 
 target_include_directories(CMakeOpenGL PRIVATE dependencies/glad)
 target_include_directories(CMakeOpenGL PRIVATE dependencies/nlohmann_json)
 target_include_directories(CMakeOpenGL PRIVATE dependencies/prettyprint)
 target_include_directories(CMakeOpenGL PRIVATE dependencies/stb_image)
 target_include_directories(CMakeOpenGL PRIVATE dependencies/tinygltf)
+
+target_compile_options(CMakeOpenGL PRIVATE -fconcepts-diagnostics-depth=2)

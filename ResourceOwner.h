@@ -2,7 +2,7 @@
 
 #include "SetBatch.h"
 #include "Texture.h"
-#include "Model.h"
+#include "TinyModel.h"
 #include "Font.h"
 #include "Cubemap.h"
 #include "Interface.h"
@@ -33,7 +33,7 @@ public:
 
 	void SwapCatalogSource(const std::filesystem::path& folderPath, std::string_view identifier);
 
-	std::optional<SetBatch<ResourceType>> GetDependencies(std::string_view name) const;
+	SetBatch<ResourceType> GetDependencies(std::string_view name) const;
 
 	bool TryLoadMultiple(const std::unordered_set<std::string>& names);
 	bool TryUnloadMultiple(const std::unordered_set<std::string>& names);
@@ -41,19 +41,10 @@ public:
 
 	virtual bool TryLoad(std::string_view name) = 0;
 	virtual bool TryUnload(std::string_view name) = 0;
-	virtual bool TryReload(std::string_view name, bool allowFirstLoad) = 0;
+	virtual bool TryReload(std::string_view name, bool allowFirstLoad = true) = 0;
 
 	virtual bool TryUnloadAll() = 0;
-
-	virtual bool TryReloadAll(bool allowFirstLoad) {
-		bool firstLoad = false;
-
-		for (std::string_view name : GetResourceNames())
-			if (TryReload(name, allowFirstLoad))
-				firstLoad = true;
-
-		return firstLoad;
-	}
+	bool TryReloadAll(bool allowFirstLoad = true);
 
 	virtual bool IsLoaded(std::string_view name) const = 0;
 
@@ -74,10 +65,31 @@ protected:
 	ResourceType Type;
 
 	template<typename... Args>
-	void ThrowInvalidError(const std::string& templateMessage, Args... args) {
-		//throw std::runtime_error(std::format(templateMessage, args));
+	void ThrowInvalidError(const std::string& templateMessage, Args&&... args) {
+		Utils::ThrowFormattedError(templateMessage, std::forward<Args>(args)...);
 	}
 
-	virtual std::unordered_set<std::string> GetResourceNames() const = 0;
+	virtual std::unordered_set<std::string> GetLoadedResourceNames() const = 0;
+
+	static std::string TypeToString(ResourceType type) {
+		switch (type) {
+			case ResourceType::TEXTURE:
+				return "texture";
+			case ResourceType::MODEL:
+				return "model";
+			case ResourceType::CUBEMAP:
+				return "cubemap";
+			case ResourceType::FONT:
+				return "font";
+			case ResourceType::SHADER:
+				return "shader";
+			case ResourceType::INTERFACE:
+				return "interface";
+			case ResourceType::SCENE:
+				return "scene";
+		}
+
+		throw std::runtime_error("Type to string");
+	}
 
 };

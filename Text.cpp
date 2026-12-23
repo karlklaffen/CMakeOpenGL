@@ -144,7 +144,7 @@ const std::string& Text::GetFontName() const {
 	return FontName;
 }
 
-const glm::vec3& Text::GetColor() const {
+glm::vec3 Text::GetColor() const {
 	return Color;
 }
 
@@ -152,7 +152,7 @@ VertexHelper::PosAnchor Text::GetAnchor() const {
 	return Anchor;
 }
 
-const glm::vec2& Text::GetPos() const {
+glm::vec2 Text::GetPos() const {
 	return Pos;
 }
 

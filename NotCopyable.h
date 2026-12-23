@@ -25,6 +25,7 @@ public:
 	NotCopyable();
 
 	NotCopyable(NotCopyable&& original) noexcept;
+	NotCopyable& operator=(NotCopyable&& original) noexcept;
 
 	NotCopyable(const NotCopyable& original) = delete;
 	NotCopyable& operator=(const NotCopyable& original) = delete;

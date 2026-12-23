@@ -11,6 +11,7 @@
 #include <format>
 #include <type_traits>
 #include <bitset>
+#include <vector>
 
 #define GLM_ENABLE_EXPERIMENTAL
 
@@ -192,7 +193,7 @@ public:
 
 	template<typename... Args>
 	static void ThrowFormattedError(std::string_view templateStr, Args&&... args) {
-		//throw std::runtime_error(Format(templateStr, std::forward<Args>(args)...));
+		throw std::runtime_error(Format(templateStr, std::forward<Args>(args)...));
 	}
 
 	static std::string ReplaceTargetWithStrings(std::string_view templateStr, std::string_view target, const std::vector<std::string_view>& replaceStrs) {
@@ -214,7 +215,7 @@ public:
 
 			size_t curIdx{ replaceIdxs.at(i) };
 			cur += templateStr.substr(startIdx, curIdx - startIdx); // add part before replace target
-			cur += replaceStrs.at(i - 1); // add replace target
+			cur += replaceStrs.at(i); // add replace target
 			
 			startIdx = curIdx + target.size();
 		}
@@ -240,7 +241,7 @@ public:
 		};
 
 		// intellisense says this is wrong, ignore it
-		//(addToWords(args), ...);
+		(addToWords(args), ...);
 
 		return ReplaceTargetWithStrings(templateStr, "{}", words);
 	}

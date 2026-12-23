@@ -107,12 +107,8 @@ bool ResourceManager::SmartEnumerate(SetBatch<ResourceType>& batch, std::optiona
 
 		for (std::string_view name : group) {
 			// get surface-level dependencies of the resource
-			std::optional<SetBatch<ResourceType>> surfaceLevelDepsOptional = holder.GetDependencies(name);
+			SetBatch<ResourceType> surfaceLevelDeps = holder.GetDependencies(name);
 
-			if (!surfaceLevelDepsOptional.has_value())
-				return true;
-
-			SetBatch<ResourceType> surfaceLevelDeps = surfaceLevelDepsOptional.value();
 			// get all extra dependencies of the resource (this batch includes surface level deps)
 			SetBatch<ResourceType> allDeps = surfaceLevelDeps;
 			SmartEnumerate(allDeps, loadType, executeType);
@@ -272,4 +268,6 @@ ResourceOwner& ResourceManager::GetResourceOwner(ResourceType type) {
 	case ResourceType::SCENE:
 		return Scenes;
 	}
+
+	throw std::runtime_error("Type not found");
 }

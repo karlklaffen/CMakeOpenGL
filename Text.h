@@ -22,9 +22,9 @@ public:
 	const std::string& GetString() const;
 	const std::vector<Utils::Rect>& GetCharRects() const;
 	const std::string& GetFontName() const;
-	const glm::vec3& GetColor() const;
+	glm::vec3 GetColor() const;
 	VertexHelper::PosAnchor GetAnchor() const;
-	const glm::vec2& GetPos() const;
+	glm::vec2 GetPos() const;
 	float GetScale() const;
 	unsigned int GetLineSpacing() const;
 	const Utils::Rect& GetBoundingBox() const;

@@ -34,7 +34,6 @@
 #include "prettyprint.hpp"
 
 #include "FunctionManager.h"
-#include "ErrorManager.h"
 #include "Callbackable.h"
 
 #include "GLEnums.h"

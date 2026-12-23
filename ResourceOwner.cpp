@@ -9,7 +9,7 @@ void ResourceOwner::SwapCatalogSource(const std::filesystem::path& folderPath, s
 	Identifier = identifier;
 }
 
-std::optional<SetBatch<ResourceType>> ResourceOwner::GetDependencies(std::string_view name) const {
+SetBatch<ResourceType> ResourceOwner::GetDependencies(std::string_view name) const {
 	return GetDependenciesFromJson(GetData(name));
 }
 
@@ -38,6 +38,15 @@ bool ResourceOwner::TryReloadMultiple(const std::unordered_set<std::string>& nam
 			concern = true;
 
 	return concern;
+}
+bool ResourceOwner::TryReloadAll(bool allowFirstLoad) {
+	bool firstLoad = false;
+
+	for (std::string_view name : GetLoadedResourceNames())
+		if (TryReload(name, allowFirstLoad))
+			firstLoad = true;
+
+	return firstLoad;
 }
 
 nlohmann::json ResourceOwner::GetDataFromFile(const std::filesystem::path& path) const {
@@ -79,13 +88,9 @@ std::string ResourceOwner::GetSpecificResourceInfo(std::string_view resourceName
 }
 
 bool ResourceOwner::DependenciesLoaded(std::string_view name) const {
-	std::optional<SetBatch<ResourceType>> optionalBatch = GetDependencies(name);
+	SetBatch<ResourceType> batch = GetDependencies(name);
 
-	// TODO: Do some error if this has no value
-	if (!optionalBatch.has_value())
-		return true;
-
-	return ResourceManager::ResourceBatchLoaded(optionalBatch.value()); // TODO: Test if all dependencies are loaded recursively, not just surface level
+	return ResourceManager::ResourceBatchLoaded(batch); // TODO: Test if all dependencies are loaded recursively, not just surface level
 }
 
 SetBatch<ResourceType> ResourceOwner::GetDependenciesFromJson(const nlohmann::json& data) const {

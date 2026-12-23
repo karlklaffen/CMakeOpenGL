@@ -167,7 +167,7 @@ public:
 			auto mapIt{ mapping.find(element) };
 
 			if (mapIt == mapping.cend())
-				ThrowNotInMappingError("{} value not present in mapping", elementName);
+				ThrowNotInMappingError(elementName);
 
 			vec.push_back(mapIt->second);
 			++i;
@@ -281,47 +281,33 @@ public:
 	template<typename T>
 	static nlohmann::detail::value_t GetJsonType() {
 
-		if constexpr (Utils::IsStdArray<T>::value) {
+		if constexpr (Utils::IsStdArray<T>::value)
 			return nlohmann::detail::value_t::array;
-		}
 		
-		if constexpr (Utils::IsBitset<T>::value) {
+		if constexpr (Utils::IsBitset<T>::value)
 			return nlohmann::detail::value_t::binary;
-		}
+
+		if constexpr (std::is_base_of_v<bool, T>)
+			return nlohmann::detail::value_t::boolean;
+
+		// discarded, null not used
+
+		if constexpr (std::is_base_of_v<float, T>)
+			return nlohmann::detail::value_t::number_float;
+
+		if constexpr (std::is_base_of_v<int, T>)
+			return nlohmann::detail::value_t::number_integer;
+
+		if constexpr (std::is_base_of_v<uint32_t, T>)
+			return nlohmann::detail::value_t::number_unsigned;
+
+		if constexpr (std::is_base_of_v<nlohmann::json, T>)
+			return nlohmann::detail::value_t::object;
+
+		if constexpr (std::is_base_of_v<std::string, T>)
+			return nlohmann::detail::value_t::string;
 
 		throw std::runtime_error("JSON type not specified");
-	}
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<bool>() {
-		return nlohmann::detail::value_t::boolean;
-	}
-
-	//// discarded, null
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<float>() {
-		return nlohmann::detail::value_t::number_float;
-	}
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<int>() {
-		return nlohmann::detail::value_t::number_integer;
-	}
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<uint32_t>() {
-		return nlohmann::detail::value_t::number_unsigned;
-	}
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<nlohmann::json>() {
-		return nlohmann::detail::value_t::object;
-	}
-
-	template<>
-	static nlohmann::detail::value_t GetJsonType<std::string>() {
-		return nlohmann::detail::value_t::string;
 	}
 
 	static std::string TypeToString(nlohmann::detail::value_t type) {
@@ -355,8 +341,7 @@ public:
 
 		template<typename... Args>
 		static void ThrowError(const std::string& templateStr, Args&&... args) {
-			//throw std::runtime_error("JSON Parse Error: " + Utils::Format(templateStr, std::forward<Args>(args)...));
-			throw std::runtime_error("");
+			throw std::runtime_error("JSON Parse Error: " + Utils::Format(templateStr, std::forward<Args>(args)...));
 		}
 
 		static void ThrowNotPresentError(std::string_view fieldName) {

@@ -1,8 +1,8 @@
 #include "Scene.h"
 #include "ResourceManager.h"
 
-Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, const SystemManager& manager, const std::vector<std::string>& skyboxes)
-	: LightingMethod{ lighting }, Manager{ manager }, BackgroundColor{ background }, Fog{ fog }, SkyboxNames{ skyboxes }, SkyboxIndex{ 0 } {
+Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, SystemManager&& manager, const std::vector<std::string>& skyboxes)
+	: LightingMethod{ lighting }, Manager{ std::move(manager) }, BackgroundColor{ background }, Fog{ fog }, SkyboxNames{ skyboxes }, SkyboxIndex{ 0 } {
 	
 }
 
