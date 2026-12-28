@@ -1,9 +1,10 @@
 #include "SystemManager.h"
 
 SystemManager::SystemManager() : NextEntityID{ 0 }, NextCompID{ 0 } {
-    RegisterComponent<Transform3D>();
-    RegisterComponent<Camera>();
-    RegisterComponent<ModelRenderer>();
+	RegisterComponent<Transform3D>();
+	RegisterComponent<Camera>();
+	RegisterComponent<ModelRenderer>();
+	RegisterComponent<PointLight>();
 }
 
 SystemTypes::EntityID SystemManager::AddEntity() {

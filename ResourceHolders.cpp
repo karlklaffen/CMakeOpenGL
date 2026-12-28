@@ -18,17 +18,17 @@ Texture TextureOwner::Construct(const nlohmann::json& data) const {
 	};
 
 
-	std::string source{ Jason::GetFromField<std::string>(data, "source") };
+	std::string source = Jason::GetFromField<std::string>(data, "source");
 
-	std::filesystem::path path{ ResourceManager::GetResourcePath() / "textures" / source };
+	std::filesystem::path path = ResourceManager::GetResourcePath() / "textures" / source;
 
-	nlohmann::json filters{ Jason::GetFromFieldOptional<nlohmann::json>(data, "filters", nullptr) };
+	nlohmann::json filters = Jason::GetFromFieldOptional<nlohmann::json>(data, "filters", nullptr);
 
 	unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR, magFilter = GL_LINEAR;
 
 	if (filters != nullptr) {
-		minFilter = Jason::GetFromFieldOptional<uint32_t>(filters, "min", GL_LINEAR_MIPMAP_LINEAR);
-		magFilter = Jason::GetFromFieldOptional<uint32_t>(filters, "mag", GL_LINEAR);
+		minFilter = Jason::GetFromFieldAndMapOptional<std::string, uint32_t>(filters, "min", minFilterTranslations, GL_LINEAR_MIPMAP_LINEAR);
+		magFilter = Jason::GetFromFieldAndMapOptional<std::string, uint32_t>(filters, "mag", magFilterTranslations, GL_LINEAR);
 	}
 
 	return Texture{ path, minFilter, magFilter };
@@ -36,9 +36,9 @@ Texture TextureOwner::Construct(const nlohmann::json& data) const {
 
 TinyModel ModelOwner::Construct(const nlohmann::json& data) const {
 
-	std::string source{ Jason::GetFromField<std::string>(data, "source") };
+	std::string source = Jason::GetFromField<std::string>(data, "source");
 
-	std::filesystem::path path{ ResourceManager::GetResourcePath() / "models" / source };
+	std::filesystem::path path = ResourceManager::GetResourcePath() / "models" / source;
 
 	return TinyModel{ path };
 }
@@ -77,12 +77,12 @@ SetBatch<ResourceType> InterfaceOwner::GetDependenciesFromJson(const nlohmann::j
 
 	SetBatch<ResourceType> dependencies;
 
-	nlohmann::json textures{ Jason::GetFromFieldOptional<nlohmann::json>(data, "textures", nullptr) };
+	nlohmann::json textures(Jason::GetFromFieldOptional<nlohmann::json>(data, "textures", nullptr));
 
 	if (textures != nullptr) {
 
-		nlohmann::json background{ Jason::GetFromFieldOptional<nlohmann::json>(textures, "background", nullptr) };
-		nlohmann::json widget{ Jason::GetFromFieldOptional<nlohmann::json>(textures, "widget", nullptr) };
+		nlohmann::json background = Jason::GetFromFieldOptional<nlohmann::json>(textures, "background", nullptr);
+		nlohmann::json widget = Jason::GetFromFieldOptional<nlohmann::json>(textures, "widget", nullptr);
 
 		if (background != nullptr) {
 
@@ -99,16 +99,16 @@ SetBatch<ResourceType> InterfaceOwner::GetDependenciesFromJson(const nlohmann::j
 		}
 	}
 
-	std::vector<nlohmann::json> texts{ Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "texts") };
-	std::vector<nlohmann::json> fields{ Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "fields") };
+	std::vector<nlohmann::json> texts = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "texts");
+	std::vector<nlohmann::json> fields = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "fields");
 
 	if (!texts.empty())
 		dependencies.TryAdd(ResourceType::SHADER, "TEXT");
 
 	for (const nlohmann::json& text : texts) {
 
-		nlohmann::json parameters{ Jason::GetFromField<nlohmann::json>(text, "parameters") };
-		std::string font{ Jason::GetFromField<std::string>(parameters, "font") };
+		nlohmann::json parameters = Jason::GetFromField<nlohmann::json>(text, "parameters");
+		std::string font = Jason::GetFromField<std::string>(parameters, "font");
 
 		dependencies.TryAdd(ResourceType::FONT, font);
 	}
@@ -143,13 +143,13 @@ Interface InterfaceOwner::Construct(const nlohmann::json& data) const {
 	};
 
 	GLEnums::CursorMode mode{ Jason::GetFromFieldAndMapOptional<std::string>(data, "cursor mode", modeTranslations, GLEnums::CursorMode::DISABLED) };
-	nlohmann::json textures{ Jason::GetFromFieldOptional<nlohmann::json>(data, "textures", nullptr) };
-	std::vector<nlohmann::json> widgets{ Jason::GetVectorFromField<nlohmann::json>(data, "widgets") };
-	std::vector<nlohmann::json> texts{ Jason::GetVectorFromField<nlohmann::json>(data, "texts") };
-	std::vector<nlohmann::json> fields{ Jason::GetVectorFromField<nlohmann::json>(data, "fields") };
+	nlohmann::json textures = Jason::GetFromFieldOptional<nlohmann::json>(data, "textures", nullptr);
+	std::vector<nlohmann::json> widgets = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "widgets", std::vector<nlohmann::json>{});
+	std::vector<nlohmann::json> texts = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "texts", std::vector<nlohmann::json>{});
+	std::vector<nlohmann::json> fields = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "fields", std::vector<nlohmann::json>{});
 
-	nlohmann::json bgTex{ nullptr };
-	nlohmann::json wgTex{ nullptr };
+	nlohmann::json bgTex = nullptr;
+	nlohmann::json wgTex = nullptr;
 	std::string bgTexName{ "" };
 	std::string wgTexName{ "" };
 	bool warpBg{ false };
@@ -175,12 +175,12 @@ Interface InterfaceOwner::Construct(const nlohmann::json& data) const {
 	for (const nlohmann::json& widget : widgets) {
 
 		std::string widgetName{ Jason::GetFromField<std::string>(widget, "name") };
-		nlohmann::json parameters{ Jason::GetFromField<nlohmann::json>(widget, "parameters") };
+		nlohmann::json parameters = Jason::GetFromField<nlohmann::json>(widget, "parameters");
 
 		std::string function{ Jason::GetFromField<std::string>(parameters, "function") };
 		VertexHelper::PosAnchor anchor{ GetPosAnchor(parameters)};
-		nlohmann::json transformationJson{ Jason::GetFromField<nlohmann::json>(parameters, "transformation") };
-		std::vector<nlohmann::json> textureSourcesJson{ Jason::GetVectorFromFieldOptional<nlohmann::json>(parameters, "texture sources") };
+		nlohmann::json transformationJson = Jason::GetFromField<nlohmann::json>(parameters, "transformation");
+		std::vector<nlohmann::json> textureSourcesJson = Jason::GetVectorFromFieldOptional<nlohmann::json>(parameters, "texture sources");
 		std::string initialSourceName{ Jason::GetFromFieldOptional<std::string>(parameters, "initial source name", "") };
 
 		int transX{ Jason::GetFromField<int>(transformationJson, "x") };
@@ -219,7 +219,7 @@ Interface InterfaceOwner::Construct(const nlohmann::json& data) const {
 	for (const nlohmann::json& text : texts) {
 
 		std::string textName{ Jason::GetFromField<std::string>(text, "name") };
-		nlohmann::json parameters{ Jason::GetFromField<nlohmann::json>(text, "parameters") };
+		nlohmann::json parameters = Jason::GetFromField<nlohmann::json>(text, "parameters");
 
 		std::string font{ Jason::GetFromField<std::string>(parameters, "font") };
 		std::string thisString{ Jason::GetFromField<std::string>(parameters, "string") };
@@ -228,7 +228,7 @@ Interface InterfaceOwner::Construct(const nlohmann::json& data) const {
 		std::array<int, 2> pos{ Jason::GetArrayFromField<int, 2>(parameters, "pos") };
 		float scale{ Jason::GetFromFieldOptional<float>(parameters, "scale", 1.0f) };
 		uint32_t lineSpacing{ Jason::GetFromFieldOptional<uint32_t>(parameters, "line spacing", 10) };
-		nlohmann::json bounding{ Jason::GetFromFieldOptional<nlohmann::json>(parameters, "bounding", nullptr) };
+		nlohmann::json bounding = Jason::GetFromFieldOptional<nlohmann::json>(parameters, "bounding", nullptr);
 
 		std::optional<uint32_t> width;
 		std::optional<uint32_t> height;
@@ -255,10 +255,10 @@ Interface InterfaceOwner::Construct(const nlohmann::json& data) const {
 	for (const nlohmann::json& field : fields) {
 
 		std::string fieldName{ Jason::GetFromField<std::string>(field, "name") };
-		nlohmann::json parameters{ Jason::GetFromField<nlohmann::json>(field, "parameters") };
+		nlohmann::json parameters = Jason::GetFromField<nlohmann::json>(field, "parameters");
 
 		std::string textRef{ Jason::GetFromField<std::string>(parameters, "reference") };
-		nlohmann::json cursor{ Jason::GetFromField<nlohmann::json>(parameters, "cursor") };
+		nlohmann::json cursor = Jason::GetFromField<nlohmann::json>(parameters, "cursor");
 		uint32_t maxChars{ Jason::GetFromFieldOptional<uint32_t>(parameters, "max chars", 99999) };
 		Interface::TextCursorMode textCursorMode{ Jason::GetFromFieldAndMapOptional<std::string>(parameters, "text cursor mode", textCursorModeTranslations, Interface::TextCursorMode::BAR) };
 
@@ -292,17 +292,20 @@ SetBatch<ResourceType> SceneOwner::GetDependenciesFromJson(const nlohmann::json&
 		dependencies.TryAdd(ResourceType::SHADER, "PBR");
 	}
 
-	std::vector<nlohmann::json> objects{ Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "objects") };
-	std::vector<std::string> skyboxRefs{ Jason::GetVectorFromFieldOptional<std::string>(data, "skyboxes") };
+	std::vector<nlohmann::json> objects = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "objects");
+	std::vector<std::string> skyboxRefs = Jason::GetVectorFromFieldOptional<std::string>(data, "skyboxes");
 
 	if (!objects.empty())
 		dependencies.TryAdd(ResourceType::SHADER, "OUTLINE");
 
 	for (const nlohmann::json& object : objects) {
 
-		std::string modelName{ Jason::GetFromField<std::string>(object, "model") };
+		nlohmann::json modelRenderer(Jason::GetFromFieldOptional<nlohmann::json>(object, "model", nullptr));
 
-		dependencies.TryAdd(ResourceType::MODEL, modelName);
+		if (modelRenderer != nullptr) {
+			std::string modelName{ Jason::GetFromField<std::string>(modelRenderer, "source") };
+			dependencies.TryAdd(ResourceType::MODEL, modelName);
+		}
 	}
 
 	if (!skyboxRefs.empty())
@@ -328,7 +331,7 @@ VertexHelper::PosAnchor InterfaceOwner::GetPosAnchor(const nlohmann::json& paren
 		{"TOP", VertexHelper::PosAnchorDim::END}
 	};
 
-	nlohmann::json anchorJson{ Jason::GetFromFieldOptional<nlohmann::json>(parent, "anchor", nullptr) };
+	nlohmann::json anchorJson = Jason::GetFromFieldOptional<nlohmann::json>(parent, "anchor", nullptr);
 
 	VertexHelper::PosAnchorDim anchorX{ VertexHelper::PosAnchorDim::START };
 	VertexHelper::PosAnchorDim anchorY{ VertexHelper::PosAnchorDim::START };
@@ -350,33 +353,38 @@ Scene SceneOwner::Construct(const nlohmann::json& data) const {
 	Scene::LightingType lighting{ Jason::GetFromFieldAndMap<std::string>(data, "lighting", lightingMap) };
 	bool fog{ Jason::GetFromFieldOptional<bool>(data, "fog", false) };
 	std::array<float, 3> background{ Jason::GetArrayFromFieldOptional<float, 3>(data, "background", std::array{1.0f, 1.0f, 1.0f}) };
-	std::vector<nlohmann::json> objects{ Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "objects") };
-	std::vector<std::string> skyboxes{ Jason::GetVectorFromFieldOptional<std::string>(data, "skyboxes") };
+	std::vector<nlohmann::json> objects = Jason::GetVectorFromFieldOptional<nlohmann::json>(data, "objects");
+	std::vector<std::string> skyboxes = Jason::GetVectorFromFieldOptional<std::string>(data, "skyboxes");
 
-	SystemManager manager{};
+	NamedSystemManager manager{};
 
 	// TODO: Make these also objects in scene and just do good things with integrating this with cameras as well, change json etc.
 	for (const nlohmann::json& object : objects) {
-		SystemTypes::EntityID thisID{ manager.AddEntity() };
+		std::string entityName = Jason::GetFromField<std::string>(object, "name");
+		SystemTypes::EntityID thisID{ manager.AddEntity(entityName) };
 
 		nlohmann::json::const_iterator transformIt{ object.find("transform") };
 		nlohmann::json::const_iterator cameraIt{ object.find("camera") };
 		nlohmann::json::const_iterator modelIt{ object.find("model") };
+		nlohmann::json::const_iterator lightIt{ object.find("light") };
 
 		if (transformIt != object.cend())
-			manager.AddComponent<Transform3D>(thisID, ConstructTransform3D(transformIt.value()));
+			manager.AddComponent<Transform3D>(entityName, ConstructTransform3D(transformIt.value()));
 
 		if (cameraIt != object.cend())
-			manager.AddComponent<Camera>(thisID, ConstructCamera(cameraIt.value(), thisID, manager));
+			manager.AddComponent<Camera>(entityName, ConstructCamera(cameraIt.value(), thisID, manager));
 
 		if (modelIt != object.cend())
-			manager.AddComponent<ModelRenderer>(thisID, ConstructModelRenderer(cameraIt.value(), thisID, manager));
+			manager.AddComponent<ModelRenderer>(entityName, ConstructModelRenderer(modelIt.value(), thisID, manager));
+
+		if (lightIt != object.cend())
+			manager.AddComponent<PointLight>(entityName, ConstructPointLight(lightIt.value(), thisID, manager));
 	}
 
 	return Scene{ lighting, fog, Utils::ToVec(background), std::move(manager), skyboxes };
 }
 
-Transform3D SceneOwner::ConstructTransform3D(const nlohmann::json& data) const {
+Transform3D SceneOwner::ConstructTransform3D(const nlohmann::json& data) {
 
 	glm::vec3 translation{ Utils::ToVec(Jason::GetArrayFromFieldOptional<float, 3>(data, "translation", std::array<float, 3>{0.0, 0.0, 0.0})) };
 	glm::vec3 rotation{ Utils::ToVec(Jason::GetArrayFromFieldOptional<float, 3>(data, "rotation", std::array<float, 3>{0.0, 0.0, 0.0})) };
@@ -385,31 +393,27 @@ Transform3D SceneOwner::ConstructTransform3D(const nlohmann::json& data) const {
 	return Transform3D{ translation, rotation, scale };
 }
 
-Camera SceneOwner::ConstructCamera(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const {
-
-	// TODO: Error checking
-	Transform3D& transform{ manager.GetComponent<Transform3D>(entityID) };
+Camera SceneOwner::ConstructCamera(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) {
 
 	float zoom{ Jason::GetFromField<float>(data, "zoom") };
 	float thisNear{ Jason::GetFromFieldOptional<float>(data, "near", 0.01f) };
 	float thisFar{ Jason::GetFromFieldOptional<float>(data, "far", 100.0f) };
 	float aspect{ Jason::GetFromFieldOptional<float>(data, "aspect", 1.0f) };
+	bool active{Jason::GetFromFieldOptional<bool>(data, "active", false)};
 
-	return Camera{ &transform, zoom, thisNear, thisFar, aspect };
+	return Camera{ zoom, thisNear, thisFar, aspect, active };
 }
 
-ModelRenderer SceneOwner::ConstructModelRenderer(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) const {
-
-	// TODO: Error checking
-	// Transform is a dependency for models
-	manager.GetComponent<Transform3D>(entityID);
+ModelRenderer SceneOwner::ConstructModelRenderer(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) {
 
 	std::string source{ Jason::GetFromField<std::string>(data, "source") };
 
 	return ModelRenderer{ source };
 }
 
-void SceneOwner::ThrowComponentDependencyNeededError() const {
-	// TODO: Add more info
-	throw std::runtime_error("Error: Component dependency not met");
+PointLight SceneOwner::ConstructPointLight(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) {
+
+	std::array<float, 3> color{ Jason::GetArrayFromField<float, 3>(data, "color") };
+
+	return PointLight{ Utils::ToVec(color) };
 }

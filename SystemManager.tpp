@@ -3,6 +3,7 @@
 template<typename T> requires SystemTypes::IsComponent<T>
 void SystemManager::RegisterComponent() {
 	T::Register(NextCompID);
+	AddComponentGroup<T>();
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
@@ -31,15 +32,18 @@ const std::vector<T>& SystemManager::GetAllComponents() const {
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
+void SystemManager::AddComponentGroup() {
+	ComponentGroups.insert(std::make_pair(GetComponentID<T>(), std::make_unique<ComponentGroup<T>>()));
+}
+
+template<typename T> requires SystemTypes::IsComponent<T>
 ComponentGroup<T>& SystemManager::GetComponentGroup() {
 	SystemTypes::ComponentID compID{ GetComponentID<T>() };
 
 	auto it{ ComponentGroups.find(compID) };
 
-	// automatically inserts group if it does not yet exist
 	if (it == ComponentGroups.end()) {
-		// ComponentGroups.insert(std::make_pair(compID, std::make_unique<ComponentGroup<T>>()));
-		it = ComponentGroups.find(compID);
+		Utils::ThrowFormattedError("Could not find component group with id {}", compID);
 	}
 
 	return ComponentGroup<T>::CastFromBase(*it->second.get());
@@ -51,11 +55,16 @@ const ComponentGroup<T>& SystemManager::GetComponentGroup() const {
 
 	auto it{ ComponentGroups.find(compID) };
 
+	if (it == ComponentGroups.end()) {
+		Utils::ThrowFormattedError("Could not find component group with id {}", compID);
+	}
+
 	return ComponentGroup<T>::CastFromBase(*it->second.get());
 }
 
 template<typename T, typename... Args> requires SystemTypes::IsComponent<T>
 void SystemManager::AddComponent(SystemTypes::EntityID id, Args&&... args) {
+	ValidateHasReqs<T>(id);
 	GetComponentGroup<T>().AddComponentToEntity(id, std::forward<Args>(args)...);
 }
 
@@ -65,6 +74,39 @@ void SystemManager::RemoveComponent(SystemTypes::EntityID id) {
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
-bool SystemManager::EntityHasComponent(SystemTypes::EntityID entityID) {
+bool SystemManager::EntityHasComponent(SystemTypes::EntityID entityID) const {
 	return GetComponentGroup<T>().IsOnEntity(entityID);
+}
+
+template<typename T> requires SystemTypes::IsComponent<T>
+SystemTypes::EntityID SystemManager::GetEntityIDFromComponent(const T& comp) const {
+	return GetComponentGroup<T>().GetEntityID(comp);
+}
+
+template<typename T, typename O> requires SystemTypes::IsComponent<T> && SystemTypes::IsComponent<O>
+const T& SystemManager::GetSiblingComponent(const O& comp) const {
+	return GetComponent<T>(GetEntityIDFromComponent(comp));
+}
+
+template<typename T, typename O> requires SystemTypes::IsComponent<T> && SystemTypes::IsComponent<O>
+T& SystemManager::GetSiblingComponent(const O& comp) {
+	return GetComponent<T>(GetEntityIDFromComponent(comp));
+}
+
+template<typename T> requires SystemTypes::IsComponent<T>
+void SystemManager::ValidateHasReqs(SystemTypes::EntityID entityID) const {
+	auto reqDetails = T::GetReqDetails();
+
+	auto validateHasReq{
+		[&]
+		<typename R> requires std::is_same_v<std::type_identity<typename R::type>, R>
+		(R reqTI) {
+			if (!EntityHasComponent<typename R::type>(entityID))
+				throw std::runtime_error("Requirements needed"); // TODO: Make this exception better
+		}
+	};
+
+	std::apply([&]<typename... Ds>(const Ds&... details) {
+		(validateHasReq(details), ...);
+	}, reqDetails);
 }

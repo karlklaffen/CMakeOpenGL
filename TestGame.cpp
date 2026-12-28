@@ -97,8 +97,10 @@ void TestGame::Update() {
 
 		if (Engine.InterfaceEnabled("I_SCENE")) {
 
-			Camera& activeCamera = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName()).GetActiveCamera();
-			Transform3D& cameraTransform{ activeCamera.GetTransform() };
+			Scene& thisScene = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName());
+			Camera& activeCamera = thisScene.GetCamera("main");
+			NamedSystemManager& thisManager = thisScene.GetManager();
+			Transform3D& cameraTransform{ thisManager.GetSiblingComponent<Transform3D>(activeCamera) };
 			const glm::vec3& forward = cameraTransform.GetFPSForward();
 			const glm::vec3& right = cameraTransform.GetFPSRight();
 			const glm::vec3& up = glm::vec3(0.0f, 1.0f, 0.0f);
@@ -176,7 +178,7 @@ void TestGame::CursorPosCallback(double xPos, double yPos) {
 	if (Engine.GetCursorMode() == GLEnums::CursorMode::DISABLED) {
 		if (!Engine.GetActiveSceneName().empty()) {
 			glm::vec2 offset = Engine.GetCursorOffset();
-			ResourceManager::GetScenes().Get(Engine.GetActiveSceneName()).MoveCameraBasedOnCursor(CameraRotateSpeed * offset.x, CameraRotateSpeed * offset.y);
+			ResourceManager::GetScenes().Get(Engine.GetActiveSceneName()).MoveCameraBasedOnCursor("main", CameraRotateSpeed * offset.x, CameraRotateSpeed * offset.y);
 		}
 	}
 }
@@ -207,11 +209,12 @@ void TestGame::MouseButtonCallback(GLEnums::MouseButton button, bool press, int 
 		case GLEnums::MouseButton::LEFT:
 			if (press) {
 				Scene& scene = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName());
-				const Camera& cam = scene.GetActiveCamera();
-				const Transform3D& transform{ cam.GetTransform() };
+				const Camera& cam = scene.GetCamera("main");
+				const NamedSystemManager& manager = scene.GetManager();
+				const Transform3D& transform{ manager.GetSiblingComponent<Transform3D>(cam) };
 				std::optional<Scene::MeshPick> pick = scene.TryMousePick(transform.GetTranslation(), transform.GetForward());
-				if (pick.has_value())
-					scene.ToggleObjectOutline(pick.value().Name);
+				// if (pick.has_value())
+				// 	scene.ToggleObjectOutline(pick.value().Name);
 			}
 			break;
 		}

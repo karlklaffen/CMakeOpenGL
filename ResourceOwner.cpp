@@ -10,7 +10,16 @@ void ResourceOwner::SwapCatalogSource(const std::filesystem::path& folderPath, s
 }
 
 SetBatch<ResourceType> ResourceOwner::GetDependencies(std::string_view name) const {
-	return GetDependenciesFromJson(GetData(name));
+	// for some reason using {} syntax for initialization makes the data into a list - found that out the hard way
+	nlohmann::json data(GetData(name));
+	try {
+		return GetDependenciesFromJson(data);
+	}
+	catch (std::runtime_error& e) {
+		ThrowError("Error when getting dependencies for {} {}: {}", TypeToString(Type), name, e.what());
+	}
+
+	throw std::runtime_error("");
 }
 
 bool ResourceOwner::TryLoadMultiple(const std::unordered_set<std::string>& names) {
@@ -74,8 +83,11 @@ nlohmann::json ResourceOwner::GetData(std::string_view name) const {
 
 				nlohmann::json::const_iterator it = json.find(name);
 
-				if (it != json.end())
+				std::cout << "found " << name << std::endl;
+
+				if (it != json.end()) {
 					return it.value();
+				}
 			}
 		}
 	}
@@ -97,3 +109,23 @@ SetBatch<ResourceType> ResourceOwner::GetDependenciesFromJson(const nlohmann::js
 	return SetBatch<ResourceType>{};
 }
 
+std::string ResourceOwner::TypeToString(ResourceType type) {
+	switch (type) {
+		case ResourceType::TEXTURE:
+			return "texture";
+		case ResourceType::MODEL:
+			return "model";
+		case ResourceType::CUBEMAP:
+			return "cubemap";
+		case ResourceType::FONT:
+			return "font";
+		case ResourceType::SHADER:
+			return "shader";
+		case ResourceType::INTERFACE:
+			return "interface";
+		case ResourceType::SCENE:
+			return "scene";
+	}
+
+	throw std::runtime_error("Type to string");
+}

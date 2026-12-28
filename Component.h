@@ -4,13 +4,14 @@
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/gtc/quaternion.hpp"
 #include "json.hpp"
+#include <functional>
 
 #include "SystemTypes.h"
 
 #include <set>
 #include <typeinfo>
 
-template<typename T>
+template<typename T, typename... Reqs>
 class Component {
 
     friend class SystemManager;
@@ -22,6 +23,10 @@ class Component {
 
     static SystemTypes::ComponentID GetID() {
         return CompID;
+    }
+
+    static auto GetReqDetails() {
+        return std::tuple<std::type_identity<Reqs>...>();
     }
 
     inline static bool Registered;
@@ -39,18 +44,13 @@ class Transform3D : public Component<Transform3D> {
 
 public:
 
-    Transform3D(glm::vec3 _translation, glm::quat _rotation, glm::vec3 _scale)
-        : Translation{ _translation }, Rotation{ _rotation }, Scale{ _scale } {
+    Transform3D(glm::vec3 translation, glm::quat rotation, glm::vec3 scale)
+        : Translation{ translation }, Rotation{ rotation }, Scale{ scale } {
 
     }
 
-    Transform3D(glm::vec3 _translation, glm::vec3 _eulerAngles, glm::vec3 _scale)
-        : Translation{ _translation }, Rotation{_eulerAngles}, Scale{_scale} {
-
-    }
-
-    Transform3D(glm::vec3 _translation, glm::vec3 rotateAxis, float rotateAngle, glm::vec3 _scale)
-        : Translation{ _translation }, Rotation{ glm::angleAxis(rotateAngle, glm::normalize(rotateAxis))}, Scale{_scale} {
+    Transform3D(glm::vec3 translation, glm::vec3 rotateAxis, float rotateAngle, glm::vec3 scale)
+        : Transform3D{translation, glm::angleAxis(rotateAngle, glm::normalize(rotateAxis)), scale} {
 
     }
 
@@ -171,12 +171,12 @@ private:
     glm::vec3 Scale;
 };
 
-class Camera : public Component<Camera> {
+class Camera : public Component<Camera, Transform3D> {
 
 public:
 
-    Camera(Transform3D* _transform, float _zoom, float _near = 0.01f, float _far = 100.0f, float _aspect = 1.0f)
-        : Transform{ _transform }, Zoom{ _zoom }, Near{ _near }, Far{ _far }, Aspect{ _aspect } {
+    Camera(float _zoom, float _near = 0.01f, float _far = 100.0f, float _aspect = 1.0f, bool active = false)
+        : Zoom{ _zoom }, Near{ _near }, Far{ _far }, Aspect{ _aspect }, Active{active} {
 
     }
 
@@ -216,33 +216,55 @@ public:
         return glm::perspective(Zoom, Aspect, Near, Far);
     }
 
-    Transform3D& GetTransform() const {
-        return *Transform;
+    bool IsActive() const {
+        return Active;
+    }
+
+    void SetActive(bool active) {
+        Active = active;
     }
 
 private:
-
-    Transform3D* Transform;
 
     float Zoom;
     float Near;
     float Far;
     float Aspect;
+
+    bool Active;
 };
 
-class ModelRenderer : public Component<ModelRenderer> {
+class ModelRenderer : public Component<ModelRenderer, Transform3D> {
 
 public:
 
-    ModelRenderer(const std::string& modelSource) : ModelSource{ modelSource } {
+    ModelRenderer(const std::string& modelSource)
+        : ModelSource{ modelSource } {
 
     }
 
-    std::string GetModelSource() {
+    std::string GetModelSource() const{
         return ModelSource;
     }
 
 private:
 
     std::string ModelSource;
+};
+
+class PointLight : public Component<PointLight, Transform3D> {
+public:
+
+    PointLight(glm::vec3 color)
+        : Color{color} {
+
+    }
+
+    glm::vec3 GetColor() const{
+        return Color;
+    }
+
+private:
+
+    glm::vec3 Color;
 };

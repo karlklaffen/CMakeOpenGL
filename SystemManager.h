@@ -10,18 +10,13 @@
 #include "Component.h"
 #include "ComponentGroup.h"
 #include "NotCopyable.h"
+#include "Utils.h"
 
 class SystemManager : public NotCopyable {
 
 public:
 
 	SystemManager();
-
-	template<typename T> requires SystemTypes::IsComponent<T>
-	void RegisterComponent();
-
-	template<typename T> requires SystemTypes::IsComponent<T>
-	SystemTypes::ComponentID GetComponentID() const;
 
 	template<typename T> requires SystemTypes::IsComponent<T>
 	T& GetComponent(SystemTypes::EntityID id);
@@ -46,15 +41,40 @@ public:
 	void RemoveEntity(SystemTypes::EntityID entityID);
 
 	template<typename T> requires SystemTypes::IsComponent<T>
-	bool EntityHasComponent(SystemTypes::EntityID entityID);
+	bool EntityHasComponent(SystemTypes::EntityID entityID) const;
 
-private:
+	template<typename T> requires SystemTypes::IsComponent<T>
+	SystemTypes::EntityID GetEntityIDFromComponent(const T& comp) const;
+
+	template<typename T, typename O> requires SystemTypes::IsComponent<T> && SystemTypes::IsComponent<O>
+	const T& GetSiblingComponent(const O& comp) const;
+
+	template<typename T, typename O> requires SystemTypes::IsComponent<T> && SystemTypes::IsComponent<O>
+	T& GetSiblingComponent(const O& comp);
+
+	SystemManager(SystemManager&&) = default;
+
+	~SystemManager() = default;
+
+protected:
+
+	template<typename T> requires SystemTypes::IsComponent<T>
+	void RegisterComponent();
+
+	template<typename T> requires SystemTypes::IsComponent<T>
+	SystemTypes::ComponentID GetComponentID() const;
+
+	template<typename T> requires SystemTypes::IsComponent<T>
+	void AddComponentGroup();
 
 	template<typename T> requires SystemTypes::IsComponent<T>
 	ComponentGroup<T>& GetComponentGroup();
 
 	template<typename T> requires SystemTypes::IsComponent<T>
 	const ComponentGroup<T>& GetComponentGroup() const;
+
+	template<typename T> requires SystemTypes::IsComponent<T>
+	void ValidateHasReqs(SystemTypes::EntityID id) const;
 
 	std::unordered_set<SystemTypes::EntityID> EntityIDs;
 	std::unordered_map<SystemTypes::ComponentID, std::unique_ptr<ComponentGroupBase>> ComponentGroups;

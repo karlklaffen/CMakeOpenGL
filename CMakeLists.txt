@@ -53,7 +53,8 @@ add_executable (CMakeOpenGL
         TinyModel.h
         TinyMesh.cpp
         TinyMesh.h
-        SystemTypes.h)
+        NamedSystemManager.cpp
+        NamedSystemManager.h)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET CMakeOpenGL PROPERTY CXX_STANDARD 20)

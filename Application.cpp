@@ -224,8 +224,17 @@ bool Application::Render() const {
 
 	// render elements
 
-	if (ActiveScene != "" && RenderScene(ActiveScene))
-		return true;
+	// if (ActiveScene != "" && RenderScene(ActiveScene))
+	// 	return true;
+
+	if (ActiveScene != "") {
+
+		const Scene& scene{GetActiveScene()};
+
+		for (const Camera* camPtr : scene.GetActiveCameras()) {
+			RenderScene(scene, *camPtr);
+		}
+	}
 	
 	for (std::string_view name: ActiveInterfaces) {
 		if (RenderUI(name))
@@ -268,9 +277,9 @@ bool Application::Render() const {
 
 }
 
-bool Application::RenderScene(std::string_view sceneName) const {
+bool Application::RenderScene(std::string_view sceneName, const std::string& cameraEntityName) const {
 
-	const Scene& scene = ResourceManager::GetScenes().Get(ActiveScene);
+	const Scene& scene = ResourceManager::GetScenes().Get(sceneName);
 
 	glStencilMask(0);
 
@@ -278,7 +287,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 
 	glClearColor(color.r, color.g, color.b, 1.0f);
 
-	const Camera& camera = scene.GetActiveCamera();
+	const Camera& camera = scene.GetCamera(cameraEntityName);
 
 	glDepthMask(GL_FALSE);
 
@@ -286,7 +295,10 @@ bool Application::RenderScene(std::string_view sceneName) const {
 	skyboxShader.Activate();
 	skyboxShader.SetMat4("Projection", camera.GetProjMat());
 
-	glm::mat4 skyboxView = glm::mat4(glm::mat3(camera.GetTransform().GetViewMat())); // no translation for skybox, stay in one place
+	const NamedSystemManager& manager = scene.GetManager();
+	const Transform3D& camTransform = manager.GetSiblingComponent<Transform3D>(camera);
+
+	glm::mat4 skyboxView = glm::mat4(glm::mat3(camTransform.GetViewMat())); // no translation for skybox, stay in one place
 	skyboxShader.SetMat4("View", skyboxView);
 	skyboxShader.SetInt("Skybox", 0);
 
@@ -310,7 +322,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 
 	//for (unsigned int entityId : em.)
 
-	const std::unordered_map<std::string, std::vector<glm::mat4>>& models = scene.GetInstancedModels();
+	const std::unordered_map<std::string, std::vector<glm::mat4>>& models = scene.GetInstancedModelMats();
 
 	switch (scene.GetLightingType()) {
 
@@ -324,7 +336,7 @@ bool Application::RenderScene(std::string_view sceneName) const {
 
 		// vertex
 
-		shader.SetMat4("View", camera.GetTransform().GetViewMat());
+		shader.SetMat4("View", camTransform.GetViewMat());
 		shader.SetMat4("Projection", camera.GetProjMat());
 
 		shader.SetInt("Fog", fog);
@@ -332,16 +344,17 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		if (fog)
 			shader.SetVec3("FogColor", color);
 
-		shader.SetVec3("ViewPos", camera.GetTransform().GetTranslation());
+		shader.SetVec3("ViewPos", camTransform.GetTranslation());
 
 		shader.SetFloat("Far", camera.GetFar());
 
 		shader.SetUnsignedInt("NumPointLights", pointLights.size());
 
 		for (int i = 0; i < pointLights.size(); i++) {
+			const Transform3D& transform{manager.GetSiblingComponent<Transform3D>(pointLights[i])};
 			std::string target = "PointLights[" + std::to_string(i) + "]";
-			shader.SetVec3(target + ".Pos", pointLights[i].Pos);
-			shader.SetVec3(target + ".Color", pointLights[i].Color);
+			shader.SetVec3(target + ".Pos", transform.GetTranslation());
+			shader.SetVec3(target + ".Color", pointLights[i].GetColor());
 		}
 
 		//shader->SetInt("AlbedoTex", 0);
@@ -406,18 +419,19 @@ bool Application::RenderScene(std::string_view sceneName) const {
 		shader->SetVec3("MainLight.Diffuse", dirLight.Diffuse);
 		shader->SetVec3("MainLight.Specular", dirLight.Specular);*/
 
-		shader.SetVec3("ViewPos", camera.GetTransform().GetTranslation());
+		shader.SetVec3("ViewPos", camTransform.GetTranslation());
 
 		shader.SetMat4("Projection", camera.GetProjMat());
-		shader.SetMat4("View", camera.GetTransform().GetViewMat());
+		shader.SetMat4("View", camTransform.GetViewMat());
 
 		shader.SetFloat("Far", camera.GetFar());
 
 		shader.SetInt("NumPointLights", pointLights.size());
 
 		for (int i = 0; i < pointLights.size(); i++) {
+			const Transform3D& transform{manager.GetSiblingComponent<Transform3D>(pointLights[i])};
 			std::string target = "PointLights[" + std::to_string(i) + "]";
-			shader.SetVec3(target + ".Pos", pointLights[i].Pos);
+			shader.SetVec3(target + ".Pos", transform.GetTranslation());
 
 			/*shader->SetFloat(target + ".Constant", pointLights[i].Constant);
 			shader->SetFloat(target + ".Linear", pointLights[i].Linear);
@@ -428,22 +442,6 @@ bool Application::RenderScene(std::string_view sceneName) const {
 			shader->SetVec3(target + ".Specular", pointLights[i].Specular);*/
 			shader.SetVec3(target + ".Color", glm::vec3(800.0, 800.0, 800.0));
 		}
-
-#ifdef USE_INDIRECT
-
-		glBindVertexArray(BigVAO);
-
-		glActiveTexture(GL_TEXTURE0);
-		shader.SetInt("SelfMaterial.Diffuse", 0);
-		glBindTexture(GL_TEXTURE_2D, diffuse);
-
-		glActiveTexture(GL_TEXTURE1);
-		shader.SetInt("SelfMaterial.Specular", 1);
-		glBindTexture(GL_TEXTURE_2D, specular);
-
-		glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, 0, IndirectCommands.size(), 0);
-
-#else
 
 		shader.SetInt("NormalTex", 0);
 		shader.SetInt("AlbedoTex", 1);
@@ -511,25 +509,24 @@ bool Application::RenderScene(std::string_view sceneName) const {
 				glActiveTexture(GL_TEXTURE0);
 			}
 		}
-#endif
 	} break;
 
 	}
 
-	const std::unordered_set<std::string>& outlinedObjects = scene.GetOutlinedObjectNames();
+	// const std::unordered_set<std::string>& outlinedObjects = scene.GetOutlinedObjectNames();
 
-	if (!outlinedObjects.empty()) {
-		const Shader& outlineShader = ResourceManager::GetShaders().Get("OUTLINE");
-
-		outlineShader.Activate();
-		outlineShader.SetVec4("Color", glm::vec4(SelectionColor, 1.0f));
-		outlineShader.SetMat4("Projection", camera.GetProjMat());
-		outlineShader.SetMat4("View", camera.GetTransform().GetViewMat());
-
-		// draw outlined objects
-
-		glDisable(GL_DEPTH_TEST);
-		glStencilFunc(GL_NOTEQUAL, 1, UINT8_MAX); // only render when stencil bit is 0
+	// if (!outlinedObjects.empty()) {
+	// 	const Shader& outlineShader = ResourceManager::GetShaders().Get("OUTLINE");
+	//
+	// 	outlineShader.Activate();
+	// 	outlineShader.SetVec4("Color", glm::vec4(SelectionColor, 1.0f));
+	// 	outlineShader.SetMat4("Projection", camera.GetProjMat());
+	// 	outlineShader.SetMat4("View", camera.GetTransform().GetViewMat());
+	//
+	// 	// draw outlined objects
+	//
+	// 	glDisable(GL_DEPTH_TEST);
+	// 	glStencilFunc(GL_NOTEQUAL, 1, UINT8_MAX); // only render when stencil bit is 0
 
 	//	const auto& objectsToRender = scene.GetObjectManager().GetEntityIDsOfSystem("Renderer");
 
@@ -568,10 +565,10 @@ bool Application::RenderScene(std::string_view sceneName) const {
 	//		} // draw enlarged models (with only outlines being rendered)
 	//	}
 
-	  	glStencilMask(UINT8_MAX);
-		glStencilFunc(GL_ALWAYS, 1, UINT8_MAX);
-		glEnable(GL_DEPTH_TEST);
-	}
+	//   	glStencilMask(UINT8_MAX);
+	// 	glStencilFunc(GL_ALWAYS, 1, UINT8_MAX);
+	// 	glEnable(GL_DEPTH_TEST);
+	// }
 
 	return false;
 }
@@ -941,7 +938,7 @@ bool Application::SwapScene(std::string_view name) {
 		return true;*/
 		
 	ActiveScene = name;
-	ResourceManager::GetScenes().Get(ActiveScene).ConfigureModelMats();
+	ResourceManager::GetScenes().Get(ActiveScene).PrepareModelMats();
 	ResourceManager::GetScenes().Get(ActiveScene).Resize(WindowWidth, WindowHeight);
 
 	return false;
@@ -1023,6 +1020,10 @@ bool Application::SwapInterfaces(const std::unordered_set<std::string>& first, c
 	}
 
 	return false;
+}
+
+Scene& Application::GetActiveScene() const {
+	return ResourceManager::GetScenes().Get(ActiveScene);
 }
 
 GLEnums::CursorMode Application::GetPriorityMode(const std::unordered_set<std::string>& interfaceNames) {
@@ -1117,4 +1118,245 @@ unsigned int Application::GetWindowHeight() const {
 
 void Application::Stop() {
 	glfwSetWindowShouldClose(Window, true);
+}
+
+void Application::RenderScene(const Scene& scene, const Camera& camera) {
+
+	glStencilMask(0);
+
+	glm::vec3 color = scene.GetBackgroundColor();
+
+	glClearColor(color.r, color.g, color.b, 1.0f);
+
+	glDepthMask(GL_FALSE);
+
+	const Shader& skyboxShader = ResourceManager::GetShaders().Get("SKYBOX");
+	skyboxShader.Activate();
+	skyboxShader.SetMat4("Projection", camera.GetProjMat());
+
+	const NamedSystemManager& manager{scene.GetManager()};
+	const Transform3D& camTransform{manager.GetSiblingComponent<Transform3D>(camera)};
+
+	glm::mat4 skyboxView = glm::mat4(glm::mat3(camTransform.GetViewMat())); // no translation for skybox, stay in one place
+	skyboxShader.SetMat4("View", skyboxView);
+	skyboxShader.SetInt("Skybox", 0);
+
+	const Cubemap& skybox = ResourceManager::GetCubemaps().Get(scene.GetSkyboxNames().at(scene.GetSkyboxIndex()));
+
+	glBindVertexArray(skybox.GetVAO());
+
+	glBindTexture(GL_TEXTURE_CUBE_MAP, skybox.GetTextureID());
+	glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+
+	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+
+	glDepthMask(GL_TRUE);
+
+	//const DirLight& dirLight = scene.GetDirLight();
+	// const std::vector<PointLight>& pointLights = scene.GetPointLights();
+
+	glEnable(GL_DEPTH_TEST);
+
+	//const NamedEntityManager& em = scene.GetObjectManager();
+
+	//for (unsigned int entityId : em.)
+
+	const std::unordered_map<std::string, std::vector<glm::mat4>>& models = scene.GetInstancedModelMats();
+
+	switch (scene.GetLightingType()) {
+
+	case Scene::LightingType::BLINN_PHONG: {
+
+		const Shader& shader = ResourceManager::GetShaders().Get("MODEL");
+
+		shader.Activate();
+
+		bool fog = scene.HasFog();
+
+		// vertex
+
+		shader.SetMat4("View", camTransform.GetViewMat());
+		shader.SetMat4("Projection", camera.GetProjMat());
+
+		shader.SetInt("Fog", fog);
+
+		if (fog)
+			shader.SetVec3("FogColor", color);
+
+		shader.SetVec3("ViewPos", camTransform.GetTranslation());
+
+		shader.SetFloat("Far", camera.GetFar());
+
+		// shader.SetUnsignedInt("NumPointLights", pointLights.size());
+
+		// for (int i = 0; i < pointLights.size(); i++) {
+		// 	std::string target = "PointLights[" + std::to_string(i) + "]";
+		// 	shader.SetVec3(target + ".Pos", pointLights[i].Pos);
+		// 	shader.SetVec3(target + ".Color", pointLights[i].Color);
+		// }
+
+		//shader->SetInt("AlbedoTex", 0);
+		shader.SetInt("DiffuseTex", 0);
+		shader.SetInt("NormalTex", 1);
+
+		for (const auto& [modelName, mats] : models) {
+
+			const TinyModel& m = ResourceManager::GetModels().Get(modelName);
+			std::size_t count = mats.size();
+
+			unsigned int albedo = 0, normal = 0;
+
+			for (const TinyMesh& mesh : m.GetMeshes()) {
+
+				glBindVertexArray(mesh.GetVAO());
+
+				const std::vector<Texture>& textures = m.GetTextures();
+
+				unsigned int newAlbedo = textures.at(mesh.GetAlbedoTexIndex()).GetID();
+
+				if (albedo == 0 || albedo != newAlbedo) {
+					albedo = newAlbedo;
+					glActiveTexture(GL_TEXTURE0);
+					glBindTexture(GL_TEXTURE_2D, albedo);
+				}
+
+				unsigned int newNormal = textures.at(mesh.GetNormalTexIndex()).GetID();
+
+				if (normal == 0 || normal != newNormal) {
+					normal = newNormal;
+					glActiveTexture(GL_TEXTURE1);
+					glBindTexture(GL_TEXTURE_2D, normal);
+				}
+
+				glDrawElementsInstanced(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0, (GLsizei)count);
+
+				//std::cout << "drew " << mesh.GetIndices().size() << " for " << count << std::endl;
+
+				glActiveTexture(GL_TEXTURE0);
+			}
+		}
+	} break;
+
+	case Scene::LightingType::PBR: {
+
+		const Shader& shader = ResourceManager::GetShaders().Get("PBR");
+
+		shader.Activate();
+
+		bool fog = scene.HasFog();
+		shader.SetInt("Fog", fog);
+
+		if (fog) {
+			shader.SetVec3("FogColor", color);
+		}
+
+		shader.SetVec3("ViewPos", camTransform.GetTranslation());
+
+		shader.SetMat4("Projection", camera.GetProjMat());
+		shader.SetMat4("View", camTransform.GetViewMat());
+
+		shader.SetFloat("Far", camera.GetFar());
+
+		const std::vector<PointLight>& pointLights{scene.GetPointLights()};
+
+		shader.SetInt("NumPointLights", static_cast<int>(pointLights.size()));
+
+		for (int i = 0; i < pointLights.size(); i++) {
+			const Transform3D& transform{manager.GetSiblingComponent<Transform3D>(pointLights[i])};
+			std::string target = "PointLights[" + std::to_string(i) + "]";
+			shader.SetVec3(target + ".Pos", transform.GetTranslation());
+			shader.SetVec3(target + ".Color", glm::vec3(800.0, 800.0, 800.0));
+		}
+
+		shader.SetInt("NormalTex", 0);
+		shader.SetInt("AlbedoTex", 1);
+		shader.SetInt("ARMTex", 2);
+
+		for (const auto& [modelName, mats] : models) {
+
+			//std::cout << mats << std::endl;
+
+			const TinyModel& m = ResourceManager::GetModels().Get(modelName);
+			std::size_t count = mats.size();
+
+			/*unsigned int diffuse = m.GetMeshes().at(0).GetDiffuses().at(0).ID;
+			unsigned int specular = m.GetMeshes().at(0).GetSpeculars().at(0).ID;*/
+
+			// only draw first texture so far
+
+			/*glActiveTexture(GL_TEXTURE0);
+			shader.SetInt("SelfMaterial.Diffuse", 0);
+			glBindTexture(GL_TEXTURE_2D, diffuse);
+
+			glActiveTexture(GL_TEXTURE1);
+			shader.SetInt("SelfMaterial.Specular", 1);
+			glBindTexture(GL_TEXTURE_2D, specular);*/
+
+			unsigned int normal = 0;
+			unsigned int albedo = 0;
+			unsigned int arm = 0;
+
+			//const std::vector<glm::mat4>& mats = m.GetMats();
+
+			const std::vector<TinyMesh>& meshes = m.GetMeshes();
+
+			for (const TinyMesh& mesh : meshes) {
+
+				glBindVertexArray(mesh.GetVAO());
+
+				const std::vector<Texture>& textures = m.GetTextures();
+
+				unsigned int newNormal = textures.at(mesh.GetNormalTexIndex()).GetID();
+				unsigned int newAlbedo = textures.at(mesh.GetAlbedoTexIndex()).GetID();
+				unsigned int newARM = textures.at(mesh.GetARMTexIndex()).GetID();
+
+
+				if (normal == 0 || newNormal != normal) {
+					normal = newNormal;
+					glActiveTexture(GL_TEXTURE0);
+					glBindTexture(GL_TEXTURE_2D, normal);
+				}
+
+				if (albedo == 0 || albedo != newAlbedo) {
+					albedo = newAlbedo;
+					glActiveTexture(GL_TEXTURE1);
+					glBindTexture(GL_TEXTURE_2D, albedo);
+				}
+
+				if (arm == 0 || arm != newARM) {
+					arm = newARM;
+					glActiveTexture(GL_TEXTURE2);
+					glBindTexture(GL_TEXTURE_2D, arm);
+				}
+
+				glDrawElementsInstanced(GL_TRIANGLES, static_cast<unsigned int>(mesh.GetIndices().size()), GL_UNSIGNED_INT, 0, (GLsizei)count);
+
+				glActiveTexture(GL_TEXTURE0);
+			}
+		}
+	} break;
+
+	}
+
+	// const std::unordered_set<std::string>& outlinedObjects = scene.GetOutlinedObjectNames();
+	//
+	// if (!outlinedObjects.empty()) {
+	// 	const Shader& outlineShader = ResourceManager::GetShaders().Get("OUTLINE");
+	//
+	// 	outlineShader.Activate();
+	// 	outlineShader.SetVec4("Color", glm::vec4(SelectionColor, 1.0f));
+	// 	outlineShader.SetMat4("Projection", camera.GetProjMat());
+	// 	outlineShader.SetMat4("View", camera.GetTransform().GetViewMat());
+	//
+	// 	// draw outlined objects
+	//
+	// 	glDisable(GL_DEPTH_TEST);
+	// 	glStencilFunc(GL_NOTEQUAL, 1, UINT8_MAX); // only render when stencil bit is 0
+	//
+	// 	// render objects
+	//
+	//   	glStencilMask(UINT8_MAX);
+	// 	glStencilFunc(GL_ALWAYS, 1, UINT8_MAX);
+	// 	glEnable(GL_DEPTH_TEST);
+	// }
 }

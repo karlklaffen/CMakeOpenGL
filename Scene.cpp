@@ -1,46 +1,71 @@
 #include "Scene.h"
 #include "ResourceManager.h"
 
-Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, SystemManager&& manager, const std::vector<std::string>& skyboxes)
+Scene::Scene(LightingType lighting, bool fog, glm::vec3 background, NamedSystemManager&& manager, const std::vector<std::string>& skyboxes)
 	: LightingMethod{ lighting }, Manager{ std::move(manager) }, BackgroundColor{ background }, Fog{ fog }, SkyboxNames{ skyboxes }, SkyboxIndex{ 0 } {
 	
 }
 
-void Scene::ConfigureModelMats() {
+void Scene::PrepareModelMats() const {
 
-	for (const auto& [modelName, mats] : GetInstancedModels())
-		ResourceManager::GetModels().Get(modelName).SetMats(mats);
-}
-
-void Scene::Resize(unsigned int w, unsigned int h) {
-	for (Camera& cam : GetCameras()) {
-		cam.SetAspect(w / (float)h);
+	for (const auto& [name, mats] : GetInstancedModelMats()) {
+		ResourceManager::GetModels().Get(name).SetMatsForRender(mats);
 	}
 }
 
-std::vector<Camera>& Scene::GetCameras() {
+void Scene::Resize(unsigned int w, unsigned int h) {
+	for (Camera& cam : GetAllCameras()) {
+		cam.SetAspect(w / static_cast<float>(h));
+	}
+}
+
+Camera& Scene::GetCamera(const std::string& entityName) {
+	return Manager.GetComponent<Camera>(entityName);
+}
+
+const Camera& Scene::GetCamera(const std::string& entityName) const {
+	return Manager.GetComponent<Camera>(entityName);
+}
+
+std::vector<Camera>& Scene::GetAllCameras() {
 	return Manager.GetAllComponents<Camera>();
 }
 
-const std::vector<Camera>& Scene::GetCameras() const {
+const std::vector<Camera>& Scene::GetAllCameras() const {
 	return Manager.GetAllComponents<Camera>();
 }
 
-Camera& Scene::GetActiveCamera() {
-	return Manager.GetComponent<Camera>(CurrentCameraID);
+std::vector<Camera*> Scene::GetActiveCameras() {
+	std::vector<Camera*> cameras;
+
+	for (Camera& cam : GetAllCameras())
+		if (cam.IsActive())
+			cameras.push_back(&cam);
+
+	return cameras;
 }
 
-const Camera& Scene::GetActiveCamera() const {
-	return Manager.GetComponent<Camera>(CurrentCameraID);
+std::vector<const Camera*> Scene::GetActiveCameras() const {
+	std::vector<const Camera*> cameras;
+
+	for (const Camera& cam : GetAllCameras())
+		if (cam.IsActive())
+			cameras.push_back(&cam);
+
+	return cameras;
 }
 
-//const std::unordered_map<std::string, Scene::SceneObject>& Scene::GetObjects() const {
-//	return Objects;
-//}
+std::vector<PointLight>& Scene::GetPointLights() {
+	return Manager.GetAllComponents<PointLight>();
+}
 
 const std::vector<PointLight>& Scene::GetPointLights() const {
-	return PointLights;
+	return Manager.GetAllComponents<PointLight>();
 }
+
+// const std::vector<PointLight>& Scene::GetPointLights() const {
+// 	return PointLights;
+// }
 
 Scene::LightingType Scene::GetLightingType() const {
 	return LightingMethod;
@@ -62,52 +87,52 @@ unsigned int Scene::GetSkyboxIndex() const {
 	return SkyboxIndex;
 }
 
-void Scene::SetPointLight(unsigned int i, const PointLight& light) {
-	PointLights[i] = light;
-}
+// void Scene::SetPointLight(unsigned int i, const PointLight& light) {
+// 	PointLights[i] = light;
+// }
+//
+// bool Scene::OutlineObject(std::string_view name) {
+//
+// 	if (OutlinedObjectNames.contains(std::string(name)))
+// 		return true;
+//
+// 	OutlinedObjectNames.insert(std::string(name));
+//
+// 	return false;
+// }
+//
+// bool Scene::UnoutlineObject(std::string_view name) {
+//
+// 	if (!OutlinedObjectNames.contains(std::string(name)))
+// 		return true;
+//
+// 	OutlinedObjectNames.erase(std::string(name));
+//
+// 	return false;
+// }
+//
+// bool Scene::ToggleObjectOutline(std::string_view name) {
+// 	auto it = OutlinedObjectNames.find(std::string(name));
+//
+// 	if (it == OutlinedObjectNames.end())
+// 		OutlinedObjectNames.insert(std::string(name));
+// 	else
+// 		OutlinedObjectNames.erase(it);
+//
+// 	return false;
+// }
+//
+// bool Scene::ObjectOutlined(std::string_view name) {
+// 	return OutlinedObjectNames.contains(std::string(name));
+// }
+//
+// const std::unordered_set<std::string>& Scene::GetOutlinedObjectNames() const {
+// 	return OutlinedObjectNames;
+// }
 
-bool Scene::OutlineObject(std::string_view name) {
-
-	if (OutlinedObjectNames.contains(std::string(name)))
-		return true;
-
-	OutlinedObjectNames.insert(std::string(name));
-
-	return false;
-}
-
-bool Scene::UnoutlineObject(std::string_view name) {
-
-	if (!OutlinedObjectNames.contains(std::string(name)))
-		return true;
-
-	OutlinedObjectNames.erase(std::string(name));
-
-	return false;
-}
-
-bool Scene::ToggleObjectOutline(std::string_view name) {
-	auto it = OutlinedObjectNames.find(std::string(name));
-
-	if (it == OutlinedObjectNames.end())
-		OutlinedObjectNames.insert(std::string(name));
-	else
-		OutlinedObjectNames.erase(it);
-
-	return false;
-}
-
-bool Scene::ObjectOutlined(std::string_view name) {
-	return OutlinedObjectNames.contains(std::string(name));
-}
-
-const std::unordered_set<std::string>& Scene::GetOutlinedObjectNames() const {
-	return OutlinedObjectNames;
-}
-
-void Scene::MoveCameraBasedOnCursor(double xOffset, double yOffset) {
-	Camera& camera = GetActiveCamera();
-	Transform3D& transform{ camera.GetTransform() };
+void Scene::MoveCameraBasedOnCursor(const std::string& cameraName, double xOffset, double yOffset) {
+	Camera& camera = GetCamera(cameraName);
+	Transform3D& transform{ Manager.GetSiblingComponent<Transform3D>(camera) };
 	double newYaw = transform.GetYaw() + xOffset;
 	double newPitch = transform.GetPitch() + yOffset;
 
@@ -120,40 +145,43 @@ void Scene::MoveCameraBasedOnCursor(double xOffset, double yOffset) {
 	transform.SetPitch(static_cast<float>(newPitch));
 }
 
-std::unordered_map<std::string, std::vector<glm::mat4>> Scene::GetInstancedModels() const {
-	std::unordered_map<std::string, std::vector<glm::mat4>> instancedModels;
+std::unordered_map<std::string, std::vector<glm::mat4>> Scene::GetInstancedModelMats() const {
+	std::unordered_map<std::string, std::vector<glm::mat4>> modelMats;
 
-	for (const auto& [name, object] : Objects) {
+	for (const ModelRenderer& modelRenderer : Manager.GetAllComponents<ModelRenderer>()) {
+		std::string source{modelRenderer.GetModelSource()};
+		glm::mat4 mat{Manager.GetSiblingComponent<Transform3D>(modelRenderer).GetTransformMat()};
 
-		auto it = instancedModels.find(object.ModelName);
+		auto it{modelMats.find(source)};
 
-		if (it == instancedModels.end()) {
-			instancedModels.try_emplace(object.ModelName, std::vector{ object.Transform });
-			std::cout << "NEW: " << object.ModelName << std::endl;
+		if (it == modelMats.end()) {
+			modelMats[source] = {mat};
 		}
-		else
-			it->second.push_back(object.Transform);
+		else {
+			it->second.push_back(mat);
+		}
 	}
 
-	//std::cout << "found " << instancedModels.size() << std::endl;
-	return instancedModels;
+	return modelMats;
 }
 
-//NamedEntityManager& Scene::GetObjectManager() {
-//	return ObjectManager;
-//}
-//
-//const NamedEntityManager& Scene::GetObjectManager() const {
-//	return ObjectManager;
-//}
+const NamedSystemManager& Scene::GetManager() const {
+	return Manager;
+}
+
+NamedSystemManager& Scene::GetManager() {
+	return Manager;
+}
 
 std::optional<Scene::MeshPick> Scene::TryMousePick(glm::vec3 pos, glm::vec3 dir) const {
 
 	float leastDist = -1;
 
-	for (const auto& [name, object] : Objects) {
+	for (const auto& modelRenderer : Manager.GetAllComponents<ModelRenderer>()) {
 
-		const TinyModel& model = ResourceManager::GetModels().Get(object.ModelName);
+		std::string sourceName = modelRenderer.GetModelSource();
+		const TinyModel& model = ResourceManager::GetModels().Get(sourceName);
+		glm::mat4 transform = Manager.GetSiblingComponent<Transform3D>(modelRenderer).GetTransformMat();
 
 		const std::vector<TinyMesh>& meshes = model.GetMeshes();
 
@@ -161,9 +189,9 @@ std::optional<Scene::MeshPick> Scene::TryMousePick(glm::vec3 pos, glm::vec3 dir)
 			const std::vector<TinyVertex>& vertices = meshes[k].GetVertices();
 			const std::vector<unsigned int>& indices = meshes[k].GetIndices();
 			for (unsigned int i = 0; i < indices.size(); i += 3) {
-				glm::vec3 v0 = object.Transform * glm::vec4(vertices[indices[i]].Pos, 1.0f);
-				glm::vec3 v1 = object.Transform * glm::vec4(vertices[indices[i + 1]].Pos, 1.0f);
-				glm::vec3 v2 = object.Transform * glm::vec4(vertices[indices[i + 2]].Pos, 1.0f);
+				glm::vec3 v0 = transform * glm::vec4(vertices[indices[i]].Pos, 1.0f);
+				glm::vec3 v1 = transform * glm::vec4(vertices[indices[i + 1]].Pos, 1.0f);
+				glm::vec3 v2 = transform * glm::vec4(vertices[indices[i + 2]].Pos, 1.0f);
 
 				glm::vec2 res;
 				float dist;
@@ -171,7 +199,7 @@ std::optional<Scene::MeshPick> Scene::TryMousePick(glm::vec3 pos, glm::vec3 dir)
 				if (glm::intersectRayTriangle(pos, dir, v0, v1, v2, res, dist)) {
 					if (dist < leastDist || leastDist == -1) {
 						leastDist = dist;
-						return MeshPick{ name, k };
+						return MeshPick{ sourceName, k };
 					}
 				}
 			}

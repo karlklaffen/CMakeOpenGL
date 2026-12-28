@@ -18,7 +18,7 @@ public:
     const std::vector<TinyMesh>& GetMeshes() const;
     const std::vector<Texture>& GetTextures() const;
 
-    void SetMats(const std::vector<glm::mat4>& mats); // only sets opengl texture config, not actual variable
+    void SetMatsForRender(const std::vector<glm::mat4>& mats); // only sets opengl texture config, not actual variable
 
     ~TinyModel();
 

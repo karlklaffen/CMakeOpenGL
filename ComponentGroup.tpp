@@ -4,7 +4,7 @@
 
 template<typename T> requires SystemTypes::IsComponent<T>
 T& ComponentGroup<T>::GetComponent(SystemTypes::EntityID entityID) {
-	return Components.at(entityID);
+	return Components.at(EntityMappings.at(entityID));
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
@@ -14,7 +14,7 @@ std::vector<T>& ComponentGroup<T>::GetAllComponents() {
 
 template<typename T> requires SystemTypes::IsComponent<T>
 const T& ComponentGroup<T>::GetComponent(SystemTypes::EntityID entityID) const {
-	return Components.at(entityID);
+	return Components.at(EntityMappings.at(entityID));
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
@@ -29,7 +29,7 @@ void ComponentGroup<T>::AddComponentToEntity(SystemTypes::EntityID entityID, Arg
 		throw std::runtime_error(std::format("Component already on entity with id {}", entityID));
 
 	EntityMappings.insert({ entityID, Components.size() });
-	//Components.emplace_back(std::forward<Args>(args)...);
+	Components.emplace_back(std::forward<Args>(args)...);
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
@@ -64,8 +64,19 @@ SystemTypes::EntityID ComponentGroup<T>::GetEntityIDFromCompIndex(size_t targetI
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>
-bool ComponentGroup<T>::IsOnEntity(SystemTypes::EntityID entityID) {
+bool ComponentGroup<T>::IsOnEntity(SystemTypes::EntityID entityID) const {
 	return EntityMappings.contains(entityID);
+}
+
+template<typename T> requires SystemTypes::IsComponent<T>
+SystemTypes::EntityID ComponentGroup<T>::GetEntityID(const T& comp) const {
+
+	for (const auto& [entityID, offset] : EntityMappings) {
+		if (Utils::AreSameObject(Components.at(offset), comp))
+			return entityID;
+	}
+
+	throw std::runtime_error("not found");
 }
 
 template<typename T> requires SystemTypes::IsComponent<T>

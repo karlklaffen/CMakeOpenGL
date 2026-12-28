@@ -2,8 +2,12 @@
 
 #include <type_traits>
 
-template<typename T>
+#include "Utils.h"
+
+template<typename T, typename... Reqs>
 class Component;
+
+class SystemValues;
 
 namespace SystemTypes {
 
@@ -11,5 +15,8 @@ namespace SystemTypes {
     using ComponentID = uint16_t;
 
     template<typename T>
-    concept IsComponent = std::is_base_of_v<Component<T>, T>;
+    concept IsComponent = Utils::IsBaseOfTemplate<Component, T>;
+
+    SystemValues& GetValues();
+
 }

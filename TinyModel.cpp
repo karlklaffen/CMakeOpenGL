@@ -90,7 +90,7 @@ TinyModel::TinyModel(std::filesystem::path dir) /* : Resource(ResourceType::MODE
 	glGenBuffers(1, &MatVBO);
 }
 
-void TinyModel::SetMats(const std::vector<glm::mat4>& mats) {
+void TinyModel::SetMatsForRender(const std::vector<glm::mat4>& mats) {
 
 	std::cout << "TinyModel: Setting mats of size " << mats.size() << std::endl;
 

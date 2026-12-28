@@ -59,37 +59,17 @@ protected:
 
 	virtual SetBatch<ResourceType> GetDependenciesFromJson(const nlohmann::json& data) const;
 
+	template<typename... Args>
+	void ThrowError(const std::string& templateMessage, Args&&... args) const;
+
+	virtual std::unordered_set<std::string> GetLoadedResourceNames() const = 0;
+
+	static std::string TypeToString(ResourceType type);
+
 	std::filesystem::path CatalogFolderPath;
 	std::string Identifier;
 
 	ResourceType Type;
-
-	template<typename... Args>
-	void ThrowInvalidError(const std::string& templateMessage, Args&&... args) {
-		Utils::ThrowFormattedError(templateMessage, std::forward<Args>(args)...);
-	}
-
-	virtual std::unordered_set<std::string> GetLoadedResourceNames() const = 0;
-
-	static std::string TypeToString(ResourceType type) {
-		switch (type) {
-			case ResourceType::TEXTURE:
-				return "texture";
-			case ResourceType::MODEL:
-				return "model";
-			case ResourceType::CUBEMAP:
-				return "cubemap";
-			case ResourceType::FONT:
-				return "font";
-			case ResourceType::SHADER:
-				return "shader";
-			case ResourceType::INTERFACE:
-				return "interface";
-			case ResourceType::SCENE:
-				return "scene";
-		}
-
-		throw std::runtime_error("Type to string");
-	}
-
 };
+
+#include "ResourceOwner.tpp"

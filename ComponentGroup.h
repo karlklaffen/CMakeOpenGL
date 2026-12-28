@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SystemTypes.h"
+#include "Utils.h"
 
 #include <type_traits>
 
@@ -9,6 +10,8 @@ class ComponentGroupBase {
 public:
 
     virtual void DeleteComponentOfEntity(SystemTypes::EntityID entityID) = 0;
+
+    virtual ~ComponentGroupBase() = default;
 
 protected:
 
@@ -34,9 +37,13 @@ public:
 
     void DeleteComponentOfEntity(SystemTypes::EntityID entityID) override;
 
-    bool IsOnEntity(SystemTypes::EntityID entityID);
+    bool IsOnEntity(SystemTypes::EntityID entityID) const;
+
+    SystemTypes::EntityID GetEntityID(const T& comp) const;
 
     static ComponentGroup<T>& CastFromBase(ComponentGroupBase& base);
+
+    ~ComponentGroup() override = default;
 
 protected:
 

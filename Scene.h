@@ -16,16 +16,12 @@
 #include "Lights.h"
 #include "Cubemap.h"
 #include "NotCopyable.h"
-#include "SystemManager.h"
+#include "NamedSystemManager.h"
 #include "Transform.h"
 
 class Scene : public NotCopyable {
 
 public:
-
-	class ModelRenderer {
-		std::string ModelName;
-	};
 
 	enum class LightingType {
 		BLINN_PHONG,
@@ -42,22 +38,27 @@ public:
 		glm::mat4 Transform;
 	};
 
-	Scene(LightingType lighting, bool fog, glm::vec3 background, SystemManager&& manager, const std::vector<std::string>& skyboxes);
+	Scene(LightingType lighting, bool fog, glm::vec3 background, NamedSystemManager&& manager, const std::vector<std::string>& skyboxes);
 
 	//void AddObject(SceneOb)
 
 	// send mat data to model resources
-	void ConfigureModelMats();
+	void PrepareModelMats() const;
 	void Resize(unsigned int w, unsigned int h);
 
-	Camera& GetActiveCamera();
-	const Camera& GetActiveCamera() const;
+	// Camera& GetActiveCamera();
+	// const Camera& GetActiveCamera() const;
 
-	std::vector<Camera>& GetCameras();
-	const std::vector<Camera>& GetCameras() const;
+	Camera& GetCamera(const std::string& entityName);
+	const Camera& GetCamera(const std::string& entityName) const;
 
-	const std::unordered_map<std::string, unsigned int>& GetObjects() const;
+	std::vector<Camera>& GetAllCameras();
+	const std::vector<Camera>& GetAllCameras() const;
 
+	std::vector<Camera*> GetActiveCameras();
+	std::vector<const Camera*> GetActiveCameras() const;
+
+	std::vector<PointLight>& GetPointLights();
 	const std::vector<PointLight>& GetPointLights() const;
 
 	LightingType GetLightingType() const;
@@ -68,51 +69,34 @@ public:
 	const std::vector<std::string>& GetSkyboxNames() const;
 	unsigned int GetSkyboxIndex() const;
 
-	void SetPointLight(unsigned int i, const PointLight& light);
-
 	std::optional<MeshPick> TryMousePick(glm::vec3 pos, glm::vec3 dir) const;
 
-	bool OutlineObject(std::string_view name);
-	bool UnoutlineObject(std::string_view name);
-	bool ToggleObjectOutline(std::string_view name);
-	bool ObjectOutlined(std::string_view name);
+	void MoveCameraBasedOnCursor(const std::string& cameraName, double xOffset, double yOffset);
 
-	const std::unordered_set<std::string>& GetOutlinedObjectNames() const;
+	std::unordered_map<std::string, std::vector<glm::mat4>> GetInstancedModelMats() const;
 
-	void MoveCameraBasedOnCursor(double xOffset, double yOffset);
-
-	std::unordered_map<std::string, std::vector<glm::mat4>> GetInstancedModels() const;
+	const NamedSystemManager& GetManager() const;
+	NamedSystemManager& GetManager();
 
 	Scene(Scene&&) = default;
-
-	/*NamedEntityManager& GetObjectManager();
-	const NamedEntityManager& GetObjectManager() const;*/
-
-	/*template<typename T>
-	void AddComponent(std::string_view name, T obj) {
-		ObjectManager.AddComponent(Objects.at(std::string(name)), obj);
-	}*/
 
 private:
 
 	LightingType LightingMethod;
 
-	//std::vector<Camera> Cameras;
-	SystemTypes::EntityID CurrentCameraID;
-
-	SystemTypes::EntityID selectedCamera;
+	std::optional<SystemTypes::EntityID> CurrentCameraID;
 
 	std::vector<std::string> SkyboxNames;
 	unsigned int SkyboxIndex;
 
-	std::unordered_map<std::string, SceneObject> Objects;
-	std::unordered_set<std::string> OutlinedObjectNames;
+	// std::unordered_map<std::string, SceneObject> Objects;
+	// std::unordered_set<std::string> OutlinedObjectNames;
 
-	std::vector<PointLight> PointLights;
+	// std::vector<PointLight> PointLights;
 
 	bool Fog;
 	glm::vec3 BackgroundColor; // fog color
 
-	SystemManager Manager;
+	NamedSystemManager Manager;
 };
 

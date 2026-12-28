@@ -22,7 +22,7 @@ public:
 		nlohmann::json::const_iterator it{ base.find(fieldName) };
 
 		if (it == base.end())
-			ThrowError("{} is not present with no default", fieldName);
+			ThrowError("{} is not present with no default", std::format("'{}'", fieldName));
 
 		const nlohmann::json& val{ it.value() };
 
@@ -58,7 +58,7 @@ public:
 		if (it == base.end())
 			ThrowError("{} is not present with no default", fieldName);
 
-		T val{ GetFromField<T>(base, fieldName) };
+		T val = GetFromField<T>(base, fieldName);
 
 		auto mapIt{ mapping.find(val) };
 
@@ -92,7 +92,7 @@ public:
 		if (it == base.end())
 			return v;
 
-		T val{ GetFromField<T>(base, fieldName) };
+		T val = GetFromField<T>(base, fieldName);
 
 		auto mapIt{ mapping.find(val) };
 
@@ -111,7 +111,7 @@ public:
 
 		std::vector<T> vec{};
 
-		const nlohmann::json& val{ it.value() };
+		const nlohmann::json& val = it.value();
 
 		ValidateType(val, nlohmann::detail::value_t::array, fieldName);
 
@@ -154,7 +154,7 @@ public:
 
 		std::vector<V> vec{};
 
-		const nlohmann::json& val{ it.value() };
+		const nlohmann::json& val = it.value();
 
 		ValidateType(val, nlohmann::detail::value_t::array, fieldName);
 
@@ -205,7 +205,7 @@ public:
 
 		std::array<T, N> arr{};
 
-		const nlohmann::json& val{ it.value() };
+		const nlohmann::json& val = it.value();
 
 		ValidateType(val, nlohmann::detail::value_t::array, fieldName);
 
@@ -247,7 +247,7 @@ public:
 
 		std::array<T, N> arr{};
 
-		const nlohmann::json& val{ it.value() };
+		const nlohmann::json& val = it.value();
 
 		ValidateType(val, nlohmann::detail::value_t::array, fieldName);
 
@@ -281,33 +281,42 @@ public:
 	template<typename T>
 	static nlohmann::detail::value_t GetJsonType() {
 
-		if constexpr (Utils::IsStdArray<T>::value)
+		if constexpr (Utils::IsStdArray<T>::value) {
 			return nlohmann::detail::value_t::array;
+		}
 		
-		if constexpr (Utils::IsBitset<T>::value)
+		else if constexpr (Utils::IsBitset<T>::value) {
 			return nlohmann::detail::value_t::binary;
+		}
 
-		if constexpr (std::is_base_of_v<bool, T>)
+		else if constexpr (std::is_same_v<bool, T>) {
 			return nlohmann::detail::value_t::boolean;
+		}
 
 		// discarded, null not used
 
-		if constexpr (std::is_base_of_v<float, T>)
+		else if constexpr (std::is_same_v<float, T>) {
 			return nlohmann::detail::value_t::number_float;
+		}
 
-		if constexpr (std::is_base_of_v<int, T>)
+		else if constexpr (std::is_same_v<int, T>) {
 			return nlohmann::detail::value_t::number_integer;
+		}
 
-		if constexpr (std::is_base_of_v<uint32_t, T>)
+		else if constexpr (std::is_same_v<uint32_t, T>) {
 			return nlohmann::detail::value_t::number_unsigned;
+		}
 
-		if constexpr (std::is_base_of_v<nlohmann::json, T>)
+		else if constexpr (std::is_base_of_v<nlohmann::json, T>) {
 			return nlohmann::detail::value_t::object;
+		}
 
-		if constexpr (std::is_base_of_v<std::string, T>)
+		else if constexpr (std::is_base_of_v<std::string, T>) {
 			return nlohmann::detail::value_t::string;
-
-		throw std::runtime_error("JSON type not specified");
+		}
+		else {
+			throw std::runtime_error("JSON type not specified");
+		}
 	}
 
 	static std::string TypeToString(nlohmann::detail::value_t type) {
@@ -358,13 +367,28 @@ public:
 
 		template<typename T>
 		static void ValidateType(const nlohmann::json& json, std::string_view fieldName) {
-			ValidateType(json, GetJsonType<T>(), fieldName);
+			nlohmann::detail::value_t expectedType = nlohmann::detail::value_t::null;
+
+			try {
+				expectedType = GetJsonType<T>();
+			}
+			catch (std::runtime_error& e) {
+				ThrowError("When finding fieldName {} - {}", fieldName, e.what());
+			}
+
+			ValidateType(json, expectedType, fieldName);
 		}
 
 		static void ValidateType(const nlohmann::json& json, nlohmann::detail::value_t expectedType, std::string_view fieldName) {
 			nlohmann::detail::value_t actualType{ json.type() };
 
-			if (expectedType != actualType)
+			if (expectedType != actualType) {
+				if ((expectedType == nlohmann::detail::value_t::number_float &&
+					(actualType == nlohmann::detail::value_t::number_unsigned || actualType == nlohmann::detail::value_t::number_integer))
+					||
+					(expectedType == nlohmann::detail::value_t::number_integer && actualType == nlohmann::detail::value_t::number_unsigned))
+					return;
 				ThrowNotExpectedTypeError(fieldName, actualType, expectedType);
+			}
 		}
 };

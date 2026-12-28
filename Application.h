@@ -134,12 +134,13 @@ public:
 
 private:
 
-	bool RenderScene(std::string_view sceneName) const;
+	bool RenderScene(std::string_view sceneName, const std::string& cameraEntityName) const;
 	bool RenderUI(std::string_view interfaceName) const;
 	bool RenderText(const Text& text) const;
 
 	void UpdateFrame(unsigned int w, unsigned int h);
 
+	Scene& GetActiveScene() const;
 	GLEnums::CursorMode GetPriorityMode(const std::unordered_set<std::string>& interfaceNames);
 
 	void UpdateInterfaceWidgets();
@@ -196,4 +197,6 @@ private:
 		
 	inline static std::array<bool, 349> Keys;
 	inline static std::array<bool, 8> Mouse;
+
+	static void RenderScene(const Scene& scene, const Camera& camera);
 };

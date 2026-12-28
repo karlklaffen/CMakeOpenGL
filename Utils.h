@@ -12,15 +12,14 @@
 #include <type_traits>
 #include <bitset>
 #include <vector>
+#include <iostream>
 
 #define GLM_ENABLE_EXPERIMENTAL
 
 #include <glm/glm.hpp>
 #include <glm/gtx/string_cast.hpp>
 
-class Utils { // put some of these into their own files
-
-public:
+namespace Utils { // put some of these into their own files
 
 	enum class ErrorReturn {
 		NONE,
@@ -142,6 +141,23 @@ public:
 		return result;
 	}
 
+	template<typename T>
+	static std::string VecToString(const std::vector<T>& v) {
+		std::stringstream ss;
+
+		ss << "{";
+
+		for (size_t i{0}; i < v.size(); ++i) {
+			ss << v.at(i);
+			if (i < v.size() - 1)
+				ss << ", ";
+		}
+
+		ss << "}";
+
+		return ss.str();
+	}
+
 	template<typename T, size_t S>
 	static glm::vec<S, T> ToVec(const std::array<T, S>& arr) {
 		glm::vec<S, T> vec{ 0 };
@@ -192,11 +208,14 @@ public:
 	}
 
 	template<typename... Args>
+	static std::string Format(std::string_view templateStr, Args&&... args);
+
+	template<typename... Args>
 	static void ThrowFormattedError(std::string_view templateStr, Args&&... args) {
 		throw std::runtime_error(Format(templateStr, std::forward<Args>(args)...));
 	}
 
-	static std::string ReplaceTargetWithStrings(std::string_view templateStr, std::string_view target, const std::vector<std::string_view>& replaceStrs) {
+	static std::string ReplaceTargetWithStrings(std::string_view templateStr, std::string_view target, const std::vector<std::string>& replaceStrs) {
 		std::vector<size_t> replaceIdxs{ StringMultipleFind(templateStr, target) };
 
 		if (replaceStrs.size() != replaceIdxs.size())
@@ -216,6 +235,7 @@ public:
 			size_t curIdx{ replaceIdxs.at(i) };
 			cur += templateStr.substr(startIdx, curIdx - startIdx); // add part before replace target
 			cur += replaceStrs.at(i); // add replace target
+			std::cout << replaceStrs.at(i) << std::endl;
 			
 			startIdx = curIdx + target.size();
 		}
@@ -228,28 +248,60 @@ public:
 	// only {} not {0} works aga
 	template<typename... Args>
 	static std::string Format(std::string_view templateStr, Args&&... args) {
-		std::vector<std::string_view> words{};
+		std::vector<std::string> words{};
 
 		auto addToWords{
 
-			[&]
+			[&words]
 
 			<typename T>
-			(T && t) {
+			(T&& t) {
 				words.push_back(std::format("{}", t));
 			}
 		};
 
-		// intellisense says this is wrong, ignore it
 		(addToWords(args), ...);
 
 		return ReplaceTargetWithStrings(templateStr, "{}", words);
 	}
 
+	template<typename T>
+	static bool AreSameObject(const T& o1, const T& o2) {
+		return &o1 == &o2;
+	}
+
+	// template<typename T>
+	// struct TypeDetail {
+	// 	using CompType = T;
+	// };
+	//
+	// template<typename D, typename... Ts>
+	// class TypeAccess {
+	// public:
+	// 	static auto GetTypeDetails() -> decltype(std::tuple<TypeDetail<Ts>...>()) {
+	// 		return std::tuple<TypeDetail<Ts>...>();
+	// 	}
+	//
+	// 	template<typename... Us>
+	// 	static constexpr auto Construct() {
+	// 		throw std::runtime_error("Construct not implemented");
+	// 	}
+	// };
+	//
+	// template<typename T>
+	// concept IsBaseOfClassDerivedFromTypeAccess = std::is_base_of_v<decltype(std::apply(T::ConstructMyClass, T::GetTypeDetails())), T>;
+
+	template<template<typename...> typename B, typename D>
+	concept IsBaseOfTemplate = requires (D d) {
+		[]<typename... Ts>(B<Ts...> b){}(d);
+	};
+
+	// credit: https://stackoverflow.com/questions/73034238/check-if-class-is-derived-from-templated-class
+
 };
 
-template<typename T, size_t N, size_t S>
-std::ostream& operator<<(std::ostream& stream, const glm::mat<N, S, T> mat) {
-	stream << glm::to_string(mat);
-	return stream;
-}
+// template<typename T, size_t N, size_t S>
+// std::ostream& operator<<(std::ostream& stream, const glm::mat<N, S, T> mat) {
+// 	stream << glm::to_string(mat);
+// 	return stream;
+// }

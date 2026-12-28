@@ -3,21 +3,35 @@
         "lighting": "PBR",
         "fog": false,
         "background": [ 0.0, 0.0, 0.0 ],
-        "lights": [
-            {
-                "pos": [ 0.0, 0.0, 0.0 ],
-                "color": [ 100.0, 100.0, 100.0 ]
-            }
-        ],
         "objects": [
             {
+                "name": "main",
                 "transform": {
                     "translation": [ 0.0, 0.0, 0.0 ],
                     "rotation": [ 0.0, 0.0, 0.0 ],
                     "scale": [ 1.0, 1.0, 1.0 ]
                 },
                 "camera": {
-                    "zoom": 45.0
+                    "zoom": 45.0,
+                    "active": true
+                }
+            },
+            {
+                "name": "light1",
+                "transform": {
+                    "translation": [0.0, 0.0, 0.0]
+                },
+                "light": {
+                    "color": [100.0, 100.0, 100.0]
+                }
+            },
+            {
+                "name": "light2",
+                "transform": {
+                    "translation": [0.0, 0.0, 0.0]
+                },
+                "light": {
+                    "color": [100.0, 100.0, 100.0]
                 }
             }
         ],
