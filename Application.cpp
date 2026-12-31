@@ -5,7 +5,7 @@
 
 Application::Application(std::string_view title, unsigned short w, unsigned short h, const std::filesystem::path& resourcesPath, unsigned short versionMajor, unsigned short versionMinor)
 	: DeltaTime(0), LastFrameTime(0), HasMovedMouse(false), CursorPos(0, 0), MouseSensitivity(0.01f), WindowWidth(w), WindowHeight(h),
-	  ActiveScene(""), ActiveInterfaces({}), ActiveKernel("NONE"), SelectionColor(1.0f, 1.0f, 1.0f), ActiveScrollFuncName(""), FrameGroup(false),
+	  ActiveScene{}, ActiveInterfaces({}), ActiveKernel{}, SelectionColor(1.0f, 1.0f, 1.0f), ActiveScrollFuncName{}, FrameGroup(false),
 Initializable("Application") {
 
 	std::cout << "Initializing GLFW" << std::endl;
@@ -73,87 +73,6 @@ Initializable("Application") {
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 	glBindVertexArray(0);
-
-
-#ifdef USE_INDIRECT
-	// ibo test
-	const Scene& scene = Scenes.at(ActiveScene);
-
-	unsigned int instanceCount = 0;
-	unsigned int firstIndex = 0;
-	int baseVertex = 0;
-	unsigned int baseInstance = 0;
-
-	std::vector<Vertex> vertices;
-	std::vector<unsigned int> indices;
-
-	for (const InstancedModel& imodel : scene.GetResource<Model>s()) {
-
-		instanceCount = static_cast<unsigned int>(imodel.GetResource<Model>Mats().size());
-
-		for (const Mesh& mesh : imodel.GetResource<Model>().GetMeshes()) {
-
-			unsigned int count = mesh.GetIndices().size();
-			IndirectCommands.emplace_back(count, instanceCount, firstIndex, baseVertex, baseInstance);
-
-			firstIndex += count;
-			baseVertex += mesh.GetVertices().size();
-
-			vertices.insert(vertices.end(), mesh.GetVertices().begin(), mesh.GetVertices().end());
-			indices.insert(indices.end(), mesh.GetIndices().begin(), mesh.GetIndices().end());
-		}
-	}
-	//std::cout << vertices.size() << " " << (scene.GetResource<Model>s()[0].GetResource<Model>().GetMeshes().size() * scene.GetResource<Model>s()[0].GetResource<Model>Mats().size()) << std::endl;
-
-	glGenVertexArrays(1, &BigVAO);
-	glBindVertexArray(BigVAO);
-
-	glGenBuffers(1, &IBO);
-	glBindBuffer(GL_DRAW_INDIRECT_BUFFER, IBO);
-	glBufferData(GL_DRAW_INDIRECT_BUFFER, sizeof(DrawElementsIndirectCommand) * IndirectCommands.size(), IndirectCommands.data(), GL_STATIC_DRAW);
-
-	glGenBuffers(1, &BigVBO);
-	glBindBuffer(GL_ARRAY_BUFFER, BigVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * vertices.size(), vertices.data(), GL_STATIC_DRAW);
-
-	glGenBuffers(1, &BigEBO);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, BigEBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
-
-	// vertex positions
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Pos));
-
-	// vertex normal vectors
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Normal));
-
-	// vertex texture coordinates
-	glEnableVertexAttribArray(2);
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoord));
-
-	std::size_t vec4Size = sizeof(glm::vec4);
-
-	glGenBuffers(1, &BigMBO);
-	glBindBuffer(GL_ARRAY_BUFFER, BigMBO);
-	glBufferData(GL_ARRAY_BUFFER, mats.size() * sizeof(glm::mat4), mats.data(), GL_STATIC_DRAW);
-
-	glEnableVertexAttribArray(3);
-	glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, (GLsizei)(4 * vec4Size), (void*)0);
-	glVertexAttribDivisor(3, 1);
-
-	glEnableVertexAttribArray(4);
-	glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, (GLsizei)(4 * vec4Size), (void*)(1 * vec4Size));
-	glVertexAttribDivisor(4, 1);
-
-	glEnableVertexAttribArray(5);
-	glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, (GLsizei)(4 * vec4Size), (void*)(2 * vec4Size));
-	glVertexAttribDivisor(5, 1);
-
-	glEnableVertexAttribArray(6);
-	glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, (GLsizei)(4 * vec4Size), (void*)(3 * vec4Size));
-	glVertexAttribDivisor(6, 1);
-#endif
 	
 	glBindVertexArray(0);
 
@@ -227,7 +146,7 @@ bool Application::Render() const {
 	// if (ActiveScene != "" && RenderScene(ActiveScene))
 	// 	return true;
 
-	if (ActiveScene != "") {
+	if (ActiveScene) {
 
 		const Scene& scene{GetActiveScene()};
 
@@ -253,12 +172,12 @@ bool Application::Render() const {
 
 	frameShader.Activate();
 
-	if (ActiveKernel == "NONE") {
+	if (!ActiveKernel) {
 		frameShader.SetInt("KernelActive", 0);
 	}
 	else {
 		frameShader.SetInt("KernelActive", 1);
-		const std::array<float, 9>& kernel = Kernels.at(ActiveKernel);
+		const std::array<float, 9>& kernel = Kernels.at(ActiveKernel.value());
 		frameShader.SetFloatArray("Kernel", std::vector<float>(std::begin(kernel), std::end(kernel)));
 	}
 
@@ -412,13 +331,6 @@ bool Application::RenderScene(std::string_view sceneName, const std::string& cam
 			shader.SetVec3("FogColor", color);
 		}
 
-		/*shader->SetFloat("SelfMaterial.Shininess", 64.0f);
-
-		shader->SetVec3("MainLight.Dir", dirLight.Dir);
-		shader->SetVec3("MainLight.Ambient", dirLight.Ambient);
-		shader->SetVec3("MainLight.Diffuse", dirLight.Diffuse);
-		shader->SetVec3("MainLight.Specular", dirLight.Specular);*/
-
 		shader.SetVec3("ViewPos", camTransform.GetTranslation());
 
 		shader.SetMat4("Projection", camera.GetProjMat());
@@ -432,14 +344,6 @@ bool Application::RenderScene(std::string_view sceneName, const std::string& cam
 			const Transform3D& transform{manager.GetSiblingComponent<Transform3D>(pointLights[i])};
 			std::string target = "PointLights[" + std::to_string(i) + "]";
 			shader.SetVec3(target + ".Pos", transform.GetTranslation());
-
-			/*shader->SetFloat(target + ".Constant", pointLights[i].Constant);
-			shader->SetFloat(target + ".Linear", pointLights[i].Linear);
-			shader->SetFloat(target + ".Quadratic", pointLights[i].Quadratic);
-
-			shader->SetVec3(target + ".Ambient", pointLights[i].Ambient);
-			shader->SetVec3(target + ".Diffuse", pointLights[i].Diffuse);
-			shader->SetVec3(target + ".Specular", pointLights[i].Specular);*/
 			shader.SetVec3(target + ".Color", glm::vec3(800.0, 800.0, 800.0));
 		}
 
@@ -449,29 +353,12 @@ bool Application::RenderScene(std::string_view sceneName, const std::string& cam
 
 		for (const auto& [modelName, mats] : models) {
 
-			//std::cout << mats << std::endl;
-
 			const TinyModel& m = ResourceManager::GetModels().Get(modelName);
 			std::size_t count = mats.size();
-
-			/*unsigned int diffuse = m.GetMeshes().at(0).GetDiffuses().at(0).ID;
-			unsigned int specular = m.GetMeshes().at(0).GetSpeculars().at(0).ID;*/
-
-			// only draw first texture so far
-
-			/*glActiveTexture(GL_TEXTURE0);
-			shader.SetInt("SelfMaterial.Diffuse", 0);
-			glBindTexture(GL_TEXTURE_2D, diffuse);
-
-			glActiveTexture(GL_TEXTURE1);
-			shader.SetInt("SelfMaterial.Specular", 1);
-			glBindTexture(GL_TEXTURE_2D, specular);*/
 
 			unsigned int normal = 0;
 			unsigned int albedo = 0;
 			unsigned int arm = 0;
-
-			//const std::vector<glm::mat4>& mats = m.GetMats();
 
 			const std::vector<TinyMesh>& meshes = m.GetMeshes();
 
@@ -699,8 +586,8 @@ void Application::FramebufferSizeCallback(int width, int height) {
 
 	std::cout << "Resized screen to " << width << " x " << height << std::endl;
 
-	if (ActiveScene != "NONE")
-		ResourceManager::GetScenes().Get(ActiveScene).Resize(WindowWidth, WindowHeight);
+	if (ActiveScene)
+		ResourceManager::GetScenes().Get(ActiveScene.value()).Resize(WindowWidth, WindowHeight);
 
 	for (std::string_view name : ActiveInterfaces)
 		ResourceManager::GetInterfaces().Get(name).Resize(WindowWidth, WindowHeight);
@@ -793,15 +680,15 @@ void Application::CursorPosCallback(double xPos, double yPos) {
 
 void Application::ScrollCallback(double xOffset, double yOffset) {
 
-	if (ActiveScrollFuncName != "")
-		Functions.QueueScrollFunctionExecution(ActiveScrollFuncName, xOffset, yOffset);
+	if (ActiveScrollFuncName)
+		Functions.QueueScrollFunctionExecution(ActiveScrollFuncName.value(), xOffset, yOffset);
 }
 
 void Application::MouseButtonCallback(GLEnums::MouseButton button, bool press, int mods) {
 
 	Mouse[static_cast<unsigned int>(button)] = press;
 
-	std::unordered_map<GLEnums::MouseButton, std::string>::iterator it = MouseButtonFuncMaps.find(button);
+	const auto it = MouseButtonFuncMaps.find(button);
 
 	if (it != MouseButtonFuncMaps.end()) {
 		std::string_view funcName = it->second;
@@ -938,8 +825,8 @@ bool Application::SwapScene(std::string_view name) {
 		return true;*/
 		
 	ActiveScene = name;
-	ResourceManager::GetScenes().Get(ActiveScene).PrepareModelMats();
-	ResourceManager::GetScenes().Get(ActiveScene).Resize(WindowWidth, WindowHeight);
+	ResourceManager::GetScenes().Get(ActiveScene.value()).PrepareModelMats();
+	ResourceManager::GetScenes().Get(ActiveScene.value()).Resize(WindowWidth, WindowHeight);
 
 	return false;
 }
@@ -1023,7 +910,7 @@ bool Application::SwapInterfaces(const std::unordered_set<std::string>& first, c
 }
 
 Scene& Application::GetActiveScene() const {
-	return ResourceManager::GetScenes().Get(ActiveScene);
+	return ResourceManager::GetScenes().Get(ActiveScene.value());
 }
 
 GLEnums::CursorMode Application::GetPriorityMode(const std::unordered_set<std::string>& interfaceNames) {
@@ -1096,8 +983,12 @@ GLEnums::CursorMode Application::GetCursorMode() {
 	return (GLEnums::CursorMode)glfwGetInputMode(Window, GLFW_CURSOR);
 }
 
-std::string_view Application::GetActiveSceneName() {
-	return ActiveScene;
+bool Application::HasActiveScene() const {
+	return ActiveScene.has_value();
+}
+
+std::string_view Application::GetActiveSceneName() const {
+	return ActiveScene.value();
 }
 
 float Application::GetDeltaTime() const {
@@ -1152,14 +1043,7 @@ void Application::RenderScene(const Scene& scene, const Camera& camera) {
 
 	glDepthMask(GL_TRUE);
 
-	//const DirLight& dirLight = scene.GetDirLight();
-	// const std::vector<PointLight>& pointLights = scene.GetPointLights();
-
 	glEnable(GL_DEPTH_TEST);
-
-	//const NamedEntityManager& em = scene.GetObjectManager();
-
-	//for (unsigned int entityId : em.)
 
 	const std::unordered_map<std::string, std::vector<glm::mat4>>& models = scene.GetInstancedModelMats();
 
@@ -1187,15 +1071,6 @@ void Application::RenderScene(const Scene& scene, const Camera& camera) {
 
 		shader.SetFloat("Far", camera.GetFar());
 
-		// shader.SetUnsignedInt("NumPointLights", pointLights.size());
-
-		// for (int i = 0; i < pointLights.size(); i++) {
-		// 	std::string target = "PointLights[" + std::to_string(i) + "]";
-		// 	shader.SetVec3(target + ".Pos", pointLights[i].Pos);
-		// 	shader.SetVec3(target + ".Color", pointLights[i].Color);
-		// }
-
-		//shader->SetInt("AlbedoTex", 0);
 		shader.SetInt("DiffuseTex", 0);
 		shader.SetInt("NormalTex", 1);
 
@@ -1279,24 +1154,9 @@ void Application::RenderScene(const Scene& scene, const Camera& camera) {
 			const TinyModel& m = ResourceManager::GetModels().Get(modelName);
 			std::size_t count = mats.size();
 
-			/*unsigned int diffuse = m.GetMeshes().at(0).GetDiffuses().at(0).ID;
-			unsigned int specular = m.GetMeshes().at(0).GetSpeculars().at(0).ID;*/
-
-			// only draw first texture so far
-
-			/*glActiveTexture(GL_TEXTURE0);
-			shader.SetInt("SelfMaterial.Diffuse", 0);
-			glBindTexture(GL_TEXTURE_2D, diffuse);
-
-			glActiveTexture(GL_TEXTURE1);
-			shader.SetInt("SelfMaterial.Specular", 1);
-			glBindTexture(GL_TEXTURE_2D, specular);*/
-
 			unsigned int normal = 0;
 			unsigned int albedo = 0;
 			unsigned int arm = 0;
-
-			//const std::vector<glm::mat4>& mats = m.GetMats();
 
 			const std::vector<TinyMesh>& meshes = m.GetMeshes();
 
@@ -1337,26 +1197,4 @@ void Application::RenderScene(const Scene& scene, const Camera& camera) {
 	} break;
 
 	}
-
-	// const std::unordered_set<std::string>& outlinedObjects = scene.GetOutlinedObjectNames();
-	//
-	// if (!outlinedObjects.empty()) {
-	// 	const Shader& outlineShader = ResourceManager::GetShaders().Get("OUTLINE");
-	//
-	// 	outlineShader.Activate();
-	// 	outlineShader.SetVec4("Color", glm::vec4(SelectionColor, 1.0f));
-	// 	outlineShader.SetMat4("Projection", camera.GetProjMat());
-	// 	outlineShader.SetMat4("View", camera.GetTransform().GetViewMat());
-	//
-	// 	// draw outlined objects
-	//
-	// 	glDisable(GL_DEPTH_TEST);
-	// 	glStencilFunc(GL_NOTEQUAL, 1, UINT8_MAX); // only render when stencil bit is 0
-	//
-	// 	// render objects
-	//
-	//   	glStencilMask(UINT8_MAX);
-	// 	glStencilFunc(GL_ALWAYS, 1, UINT8_MAX);
-	// 	glEnable(GL_DEPTH_TEST);
-	// }
 }

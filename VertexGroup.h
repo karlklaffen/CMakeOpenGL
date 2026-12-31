@@ -91,35 +91,6 @@ public:
 		glVertexAttribPointer(step, size, static_cast<unsigned int>(type), normalize ? GL_TRUE : GL_FALSE, totalSize * typeSize, (void*)(step * size * typeSize));
 	}
 
-	/*template<typename T>
-	struct AttribStep {
-		GLEnums::Type Type;
-		unsigned int Size;
-		bool Normalize = false;
-		bool Enable = true;
-	};
-
-	template<typename T>
-	void AttribAll(const std::vector<AttribStep>& steps) {
-		unsigned int totalSize = 0;
-		auto size = sizeof(T);
-
-		for (const AttribStep& step : steps)
-			totalSize += step.Size;
-
-		for (unsigned int i = 0; i < steps.size(); i++) {
-			const AttribStep& step = steps.at(i);
-			glVertexAttribPointer(i, step.Size, static_cast<unsigned int>(step.Type), step.Normalize ? GL_TRUE : GL_FALSE, totalSize * sizeof(T), (void*)(i * step.Size * sizeof(T)));
-
-			if (enable)
-				glEnableVertexAttribArray(i);
-		}
-	}*/
-
-	// special
-
-	
-
 private:
 
 	unsigned int VAO;

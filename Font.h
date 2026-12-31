@@ -12,7 +12,7 @@
 #include <glm/glm.hpp>
 
 #include "VertexHelper.h"
-#include "NotCopyable.h"
+#include "Resource.h"
 
 struct Glyph {
 	unsigned int TextureID;
@@ -21,7 +21,7 @@ struct Glyph {
 	unsigned int Advance;
 };
 
-class Font : public NotCopyable {
+class Font : public Resource {
 
 public:
 	static bool InitLibrary();

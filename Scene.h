@@ -15,11 +15,11 @@
 
 #include "Lights.h"
 #include "Cubemap.h"
-#include "NotCopyable.h"
+#include "Resource.h"
 #include "NamedSystemManager.h"
 #include "Transform.h"
 
-class Scene : public NotCopyable {
+class Scene : public Resource {
 
 public:
 

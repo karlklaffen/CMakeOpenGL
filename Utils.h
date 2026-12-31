@@ -13,6 +13,7 @@
 #include <bitset>
 #include <vector>
 #include <iostream>
+#include <functional>
 
 #define GLM_ENABLE_EXPERIMENTAL
 
@@ -270,33 +271,71 @@ namespace Utils { // put some of these into their own files
 		return &o1 == &o2;
 	}
 
-	// template<typename T>
-	// struct TypeDetail {
-	// 	using CompType = T;
-	// };
-	//
-	// template<typename D, typename... Ts>
-	// class TypeAccess {
-	// public:
-	// 	static auto GetTypeDetails() -> decltype(std::tuple<TypeDetail<Ts>...>()) {
-	// 		return std::tuple<TypeDetail<Ts>...>();
-	// 	}
-	//
-	// 	template<typename... Us>
-	// 	static constexpr auto Construct() {
-	// 		throw std::runtime_error("Construct not implemented");
-	// 	}
-	// };
-	//
-	// template<typename T>
-	// concept IsBaseOfClassDerivedFromTypeAccess = std::is_base_of_v<decltype(std::apply(T::ConstructMyClass, T::GetTypeDetails())), T>;
-
 	template<template<typename...> typename B, typename D>
 	concept IsBaseOfTemplate = requires (D d) {
 		[]<typename... Ts>(B<Ts...> b){}(d);
 	};
 
 	// credit: https://stackoverflow.com/questions/73034238/check-if-class-is-derived-from-templated-class
+
+	template<typename T = std::runtime_error> requires requires (T& t) {
+		t.what();
+	}
+	void ExpectError(const std::function<void()>& func,
+					 const std::string& noErrorMsg = "No error thrown",
+					 const std::optional<std::string>& expectedErrorMsg = {},
+					 const std::string& wrongErrorMsg = "Unexpected error thrown") {
+		try {
+			func();
+		}
+		catch (T& t) {
+			if (!expectedErrorMsg)
+				return;
+			if (t.what() == expectedErrorMsg)
+				return;
+			throw std::runtime_error(wrongErrorMsg);
+		}
+
+		throw std::runtime_error(noErrorMsg);
+	}
+
+	template<typename T>
+	class TypeMapper {
+
+	public:
+		using IDType = uint16_t;
+
+		TypeMapper() : NextID{0} {
+
+		}
+
+		template<typename U>
+		void Set(const std::string& str) {
+			Mapping[GetID<U>()] = str;
+		}
+
+		template<typename U>
+		std::string_view Get() {
+			IDType id{GetID<T>()};
+			const auto it{Mapping.find(id)};
+
+			if (it == Mapping.end())
+				ThrowFormattedError("Type with id {} not found", id);
+
+			return it->second;
+		}
+
+	private:
+
+		template<typename U>
+		IDType GetID() {
+			static IDType id{NextID++};
+			return id;
+		}
+
+		IDType NextID;
+		std::unordered_map<IDType, T> Mapping;
+	};
 
 };
 

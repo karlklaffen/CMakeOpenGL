@@ -1,7 +1,10 @@
 #pragma once
 
+#define GLM_ENABLE_EXPERIMENTAL
+
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
+#include "glm/gtx/euler_angles.hpp"
 #include "glm/gtc/quaternion.hpp"
 #include "json.hpp"
 #include <functional>
@@ -44,13 +47,32 @@ class Transform3D : public Component<Transform3D> {
 
 public:
 
+    // CHEAT SHEET:
+    // OpenGL uses right-handed system, meaning, facing forward:
+    //
+    // DIRECTIONS:
+    // +X is to the right
+    // +Y is up
+    // -Z is into the screen (forward, OpenGL convention)
+    //
+    // ROTATIONS:
+    //
+    // Direction of rotation is clockwise facing positive direction of axis
+    // (Point thumb in positive direction of axis, way fingers curl is positive direction)
+    //
+    // Pitch is rotating up/down, therefore around x-axis (positive pitch is up)
+    // Yaw is rotating left/right, therefore around y-axis (positive yaw is left)
+    // Roll is rotating side-to-side, therefore around z-axis (positive roll is leaning left)
+    // Therefore XYZ convention = Pitch, Yaw, Roll
+
     Transform3D(glm::vec3 translation, glm::quat rotation, glm::vec3 scale)
         : Translation{ translation }, Rotation{ rotation }, Scale{ scale } {
-
+        std::cout << "got firs t yaw = " << glm::yaw(rotation) << std::endl;
     }
 
-    Transform3D(glm::vec3 translation, glm::vec3 rotateAxis, float rotateAngle, glm::vec3 scale)
-        : Transform3D{translation, glm::angleAxis(rotateAngle, glm::normalize(rotateAxis)), scale} {
+    // rotation = yaw pitch roll
+    Transform3D(glm::vec3 translation, glm::vec3 rotation, glm::vec3 scale)
+        : Transform3D{translation, glm::quat{rotation}, scale} {
 
     }
 
@@ -58,38 +80,13 @@ public:
         Translation = translation;
     }
 
-    void SetRotation(glm::quat rotation) {
-        Rotation = rotation;
-    }
-
     void SetScale(glm::vec3 scale) {
         Scale = scale;
     }
 
-    void SetYaw(float yaw) {
-        float pitch{ glm::pitch(Rotation) };
-        float roll{ glm::roll(Rotation) };
-        Rotation = glm::quat{ glm::vec3{yaw, pitch, roll} };
-    }
-
-    void SetPitch(float pitch) {
-        float yaw{ glm::yaw(Rotation) };
-        float roll{ glm::roll(Rotation) };
-        Rotation = glm::quat{ glm::vec3{yaw, pitch, roll} };
-    }
-
-    void SetRoll(float roll) {
-        float yaw{ glm::yaw(Rotation) };
-        float pitch{ glm::pitch(Rotation) };
-        Rotation = glm::quat{ glm::vec3{yaw, pitch, roll} };
-    }
-
-    void SetEulerAngles(glm::vec3 eulerAngles) {
-        Rotation = glm::quat{ eulerAngles };
-    }
-
-    void SetEulerAngles(float yaw, float pitch, float roll) {
-        Rotation = glm::quat{ glm::vec3{yaw, pitch, roll } };
+    void AddRotation(glm::vec3 pitchYawRoll) {
+        // std::cout << "adding pitch " << pitchYawRoll[1] << std::endl;
+        Rotation = Rotation * glm::quat{pitchYawRoll};
     }
 
     glm::vec3 GetTranslation() const {
@@ -115,21 +112,18 @@ public:
     // DONT USE FOR NOW
     float GetRoll() const {
         return glm::roll(Rotation);
-        
     }
 
-    glm::vec3 GetEulerAngles() const {
+    glm::vec3 GetPitchYawRollAngles() const {
         return glm::eulerAngles(Rotation);
     }
 
     glm::vec3 GetForward() const {
-        float yaw{ GetYaw() };
-        float pitch{ GetPitch() };
-        return glm::normalize(glm::vec3(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch)));
+        return Rotation * GetAbsoluteForward();
     }
 
     glm::vec3 GetRight() const {
-        return glm::normalize(glm::cross(GetForward(), glm::vec3(0.0f, 1.0f, 0.0f)));
+        return glm::normalize(glm::cross(GetForward(), GetAbsoluteUp()));
     }
 
     glm::vec3 GetFPSForward() const {
@@ -142,26 +136,34 @@ public:
         return glm::normalize(glm::vec3{ right.x, 0.0f, right.z });
     }
 
-    glm::vec3 GetUp() const {
-        return glm::vec3{ 0.0f, 1.0f, 0.0f };
+    glm::mat4 GetRotationMat() const {
+        return glm::mat4_cast(Rotation);
     }
 
     glm::mat4 GetViewMat() const {
         glm::vec3 forward{ GetForward() };
-        glm::vec3 up{ GetUp() };
-        return glm::lookAt(Translation, Translation + forward, glm::vec3(0.0f, 1.0f, 0.0f));
+        return glm::lookAt(Translation, Translation + forward, GetAbsoluteUp());
     }
 
     glm::mat4 GetTransformMat() const {
         glm::mat4 mat(1.0f);
         mat = glm::scale(mat, Scale);
-        mat *= glm::mat4_cast(Rotation);
+        // mat *= glm::yawPitchRoll(Yaw, Pitch, Roll);
+        mat *= GetRotationMat();
         mat = glm::translate(mat, Translation);
         return mat;
     }
 
     void Move(glm::vec3 offset) {
         Translation += offset;
+    }
+
+    static glm::vec3 GetAbsoluteUp() {
+        return glm::vec3{0, 1, 0};
+    }
+
+    static glm::vec3 GetAbsoluteForward() {
+        return glm::vec3{0, 0, -1};
     }
 
 private:

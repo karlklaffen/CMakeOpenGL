@@ -11,9 +11,9 @@
 
 #include "json.hpp"
 
-#include "NotCopyable.h"
+#include "Resource.h"
 
-class Texture : public NotCopyable {
+class Texture : public Resource {
 
 public:
 	Texture(const std::filesystem::path& path, unsigned int minFilter = GL_LINEAR_MIPMAP_LINEAR, unsigned int magFilter = GL_LINEAR, bool compressed = true, bool flipped = true);

@@ -390,7 +390,7 @@ Transform3D SceneOwner::ConstructTransform3D(const nlohmann::json& data) {
 	glm::vec3 rotation{ Utils::ToVec(Jason::GetArrayFromFieldOptional<float, 3>(data, "rotation", std::array<float, 3>{0.0, 0.0, 0.0})) };
 	glm::vec3 scale{ Utils::ToVec(Jason::GetArrayFromFieldOptional<float, 3>(data, "scale", std::array<float, 3>{1.0, 1.0, 1.0})) };
 
-	return Transform3D{ translation, rotation, scale };
+	return Transform3D{ translation, glm::radians(rotation), scale };
 }
 
 Camera SceneOwner::ConstructCamera(const nlohmann::json& data, SystemTypes::EntityID entityID, SystemManager& manager) {

@@ -133,16 +133,26 @@ unsigned int Scene::GetSkyboxIndex() const {
 void Scene::MoveCameraBasedOnCursor(const std::string& cameraName, double xOffset, double yOffset) {
 	Camera& camera = GetCamera(cameraName);
 	Transform3D& transform{ Manager.GetSiblingComponent<Transform3D>(camera) };
-	double newYaw = transform.GetYaw() + xOffset;
-	double newPitch = transform.GetPitch() + yOffset;
+	// double newYaw = transform.GetYaw() + xOffset;
+	// double newPitch = transform.GetPitch() + yOffset;
+	// std::cout << std::format("cur yaw = {}, xOffset = {}, new yaw = {}, float new yaw = {}", transform.GetYaw(), xOffset, newYaw, static_cast<float>(newYaw)) << std::endl;
 
-	if (newPitch < glm::radians(-90.0f))
-		newPitch = glm::radians(-89.99f);
-	else if (newPitch > glm::radians(90.0f))
-		newPitch = glm::radians(89.99f);
+	// std::cout << newYaw << std::endl;
+	//
+	// if (newPitch < glm::radians(-90.0f))
+	// 	newPitch = glm::radians(-89.99f);
+	// else if (newPitch > glm::radians(90.0f))
+	// 	newPitch = glm::radians(89.99f);
 
-	transform.SetYaw(static_cast<float>(newYaw));
-	transform.SetPitch(static_cast<float>(newPitch));
+	transform.AddRotation(glm::vec3{yOffset, -xOffset, 0});
+	std::cout << yOffset << std::endl;
+	// transform.SetRotation(glm::vec3{newYaw, newPitch, 0});
+
+	std::cout << std::format("yaw = {}, pitch = {}, roll = {}", transform.GetYaw(), transform.GetPitch(), transform.GetRoll());
+
+	// transform.SetYaw(static_cast<float>(newYaw));
+	// std::cout << "got yaw = " << transform.GetYaw() << std::endl;
+	// transform.SetPitch(static_cast<float>(newPitch));
 }
 
 std::unordered_map<std::string, std::vector<glm::mat4>> Scene::GetInstancedModelMats() const {

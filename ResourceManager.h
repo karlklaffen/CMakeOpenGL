@@ -17,6 +17,12 @@
 #include "Utils.h"
 #include "SmartEnum.h"
 
+namespace ResourceUtils {
+
+	template<typename T>
+	concept IsResource = std::is_base_of_v<Resource, T>;
+}
+
 class ResourceManager {
 
 public:
@@ -29,6 +35,9 @@ public:
 
 	static void SetPath(const std::filesystem::path& path);
 	static void SetupType(ResourceType type, std::string_view displayName, std::string_view identifier);
+
+	// template<typename T> requires ResourceUtils::IsResource<T>
+	// static void SetupType()
 
 	static const std::filesystem::path& GetResourcePath();
 
@@ -63,6 +72,9 @@ private:
 	static bool ReloadResourceBatch(const SetBatch<ResourceType>& batch);
 
 	static ResourceOwner& GetResourceOwner(ResourceType type);
+
+	// template<typename T> requires ResourceUtils::IsResource<T>
+	// static ResourceOwner& GetResourceOwner();
 	
 	inline static std::filesystem::path ResourcePath;
 	inline static SmartEnum<ResourceType> TypeTranslator;
@@ -75,3 +87,5 @@ private:
 	inline static InterfaceOwner Interfaces;
 	inline static SceneOwner Scenes;
 };
+
+#include "ResourceManager.tpp"

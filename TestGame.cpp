@@ -47,9 +47,8 @@ Initializable("Game") {
 	);
 
 	Engine.AddButtonFunction("F_STOP", [this](bool press) {
-		if (press) {
+		if (press)
 			Engine.Stop();
-		}
 		}
 	);
 
@@ -93,7 +92,7 @@ void TestGame::Run() {
 
 void TestGame::Update() {
 
-	if (!Engine.GetActiveSceneName().empty()) {
+	if (Engine.HasActiveScene()) {
 
 		if (Engine.InterfaceEnabled("I_SCENE")) {
 
@@ -176,8 +175,9 @@ void TestGame::KeyCallback(GLEnums::Key key, GLEnums::KeyAction action, int scan
 
 void TestGame::CursorPosCallback(double xPos, double yPos) {
 	if (Engine.GetCursorMode() == GLEnums::CursorMode::DISABLED) {
-		if (!Engine.GetActiveSceneName().empty()) {
+		if (Engine.HasActiveScene()) {
 			glm::vec2 offset = Engine.GetCursorOffset();
+			std::cout << "offset = " << offset.x << " " << offset.y << std::endl;
 			ResourceManager::GetScenes().Get(Engine.GetActiveSceneName()).MoveCameraBasedOnCursor("main", CameraRotateSpeed * offset.x, CameraRotateSpeed * offset.y);
 		}
 	}
@@ -204,19 +204,21 @@ void TestGame::ScrollCallback(double xOffset, double yOffset) {
 }
 
 void TestGame::MouseButtonCallback(GLEnums::MouseButton button, bool press, int mods) {
-	if (!Engine.GetActiveSceneName().empty() && Engine.InterfaceEnabled("I_SCENE")) {
+	if (Engine.HasActiveScene() && Engine.InterfaceEnabled("I_SCENE")) {
 		switch (button) {
-		case GLEnums::MouseButton::LEFT:
-			if (press) {
-				Scene& scene = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName());
-				const Camera& cam = scene.GetCamera("main");
-				const NamedSystemManager& manager = scene.GetManager();
-				const Transform3D& transform{ manager.GetSiblingComponent<Transform3D>(cam) };
-				std::optional<Scene::MeshPick> pick = scene.TryMousePick(transform.GetTranslation(), transform.GetForward());
-				// if (pick.has_value())
-				// 	scene.ToggleObjectOutline(pick.value().Name);
-			}
-			break;
+			case GLEnums::MouseButton::LEFT:
+				if (press) {
+					Scene& scene = ResourceManager::GetScenes().Get(Engine.GetActiveSceneName());
+					const Camera& cam = scene.GetCamera("main");
+					const NamedSystemManager& manager = scene.GetManager();
+					const Transform3D& transform{ manager.GetSiblingComponent<Transform3D>(cam) };
+					std::optional<Scene::MeshPick> pick = scene.TryMousePick(transform.GetTranslation(), transform.GetForward());
+					// if (pick.has_value())
+					// 	scene.ToggleObjectOutline(pick.value().Name);
+				}
+				break;
+			default:
+				break;
 		}
 	}
 }

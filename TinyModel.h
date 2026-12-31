@@ -3,11 +3,11 @@
 #include <filesystem>
 
 #include "TinyMesh.h"
-#include "NotCopyable.h"
+#include "Resource.h"
 
 #include "tiny_gltf.h"
 
-class TinyModel : public NotCopyable {
+class TinyModel : public Resource {
 
 public:
     TinyModel(std::filesystem::path dir);

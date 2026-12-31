@@ -160,45 +160,6 @@ SceneOwner& ResourceManager::GetScenes() {
 	return Scenes;
 }
 
-//bool ResourceManager::SmartUnloadLoad(const SetBatch<ResourceType>& prev, const SetBatch<ResourceType>& next) {
-//	SetBatch<ResourceType> prevAll = LoopThruAllDependenciesOfSetBatch<ResourceType>(prev, false);
-//	SetBatch<ResourceType> nextAll = LoopThruAllDependenciesOfSetBatch<ResourceType>(next, false);
-//
-//	//std::cout << "nextAll: " << nextAll.ToString() << std::endl;
-//
-//	SetBatch<ResourceType> needUnload = SetBatch<ResourceType>::InFirstNotSecond(prevAll, nextAll);
-//
-//	// unload things that we no longer need
-//
-//	//std::cout << "unload" << std::endl;
-//	UnloadSetBatch<ResourceType>(needUnload);
-//
-//	// try to load resources recursively from new batch
-//	// some things will already be loaded, not an issue
-//	// using this function instead of LoadSetBatch<ResourceType> guarantees that resources will be loaded in the correct order
-//	//std::cout << "load" << std::endl;
-//	LoopThruAllDependenciesOfSetBatch<ResourceType>(next, true);
-//
-//	return false;
-//}
-
-//bool ResourceManager::SmartLoad(const SetBatch<ResourceType>& batch) {
-//	LoopThroughDependencies(batch, LoadType::LOAD);
-//
-//	return false;
-//}
-//
-//bool ResourceManager::SmartUnload(const SetBatch<ResourceType>& batch) {
-//	LoopThroughDependencies(batch, UnloadSetBatch<ResourceType>);
-//
-//	return false;
-//}
-//
-//bool ResourceManager::SmartReload(const SetBatch<ResourceType>& batch) {
-//	LoopThroughDependencies(batch, ReloadSetBatch<ResourceType>);
-//	return false;
-//}
-
 bool ResourceManager::SmartUnloadLoad(const SetBatch<ResourceType>& toLoad, const SetBatch<ResourceType>& alreadyLoaded) {
 	SetBatch<ResourceType> toLoadAll = toLoad;
 	SmartEnumerate(toLoadAll);

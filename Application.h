@@ -42,28 +42,24 @@
 #include "GLFWindowHolder.h"
 #include "ResourceManager.h"
 
-struct DrawElementsIndirectCommand {
-	unsigned int count;
-	unsigned int instanceCount;
-	unsigned int firstIndex;
-	int baseVertex;
-	unsigned int baseInstance;
-};
-
-struct SceneInterfaceBatch {
-	std::unordered_set<std::string> SceneNames;
-	std::unordered_set<std::string> InterfaceNames;
-};
-
-struct SystemIDs {
-	unsigned int ModelRenderSystem;
-};
+// struct DrawElementsIndirectCommand {
+// 	unsigned int count;
+// 	unsigned int instanceCount;
+// 	unsigned int firstIndex;
+// 	int baseVertex;
+// 	unsigned int baseInstance;
+// };
+//
+// struct SceneInterfaceBatch {
+// 	std::unordered_set<std::string> SceneNames;
+// 	std::unordered_set<std::string> InterfaceNames;
+// };
 
 class Application : public Initializable, public Callbackable {
 
 public:
 	Application(std::string_view title, unsigned short w, unsigned short h, const std::filesystem::path& resourcesPath, unsigned short versionMajor = 4, unsigned short versionMinor = 6);
-	~Application();
+	virtual ~Application();
 
 	void FramebufferSizeCallback(int width, int height) override;
 	void KeyCallback(GLEnums::Key key, GLEnums::KeyAction action, int scancode, int mods) override;
@@ -71,7 +67,6 @@ public:
 	void ScrollCallback(double xOffset, double yOffset) override;
 	void MouseButtonCallback(GLEnums::MouseButton button, bool press, int mods) override;
 	void CharCallback(char character) override;
-
 
 	GLFWwindow* GetWindowPointer();
 
@@ -83,8 +78,6 @@ public:
 	bool TryReloadAllOfType(ResourceType type);
 	bool TryReloadAll();
 	bool TryMakeLoadedOnly(const SetBatch<ResourceType>& batch);
-	/*bool LoadScenes(const std::unordered_set<std::string>& names);
-	bool LoadInterfaces(const std::unordered_set<std::string>& names);*/
 
 	bool SwapScene(std::string_view name);
 
@@ -118,11 +111,8 @@ public:
 	bool Continue();
 	void UpdateTime();
 
-	//bool AddSceneInterfaceBatch(std::string_view name, const std::unordered_set<std::string>& scenes, const std::unordered_set<std::string>& interfaces);
-	//bool RemoveSceneInterfaceBatch(std::string_view name);
-	//void LoadSceneInterfaceBatch(std::string_view name, std::string_view loadingInterfaceName = "");
-
-	std::string_view GetActiveSceneName();
+	bool HasActiveScene() const;
+	std::string_view GetActiveSceneName() const;
 
 	float GetDeltaTime() const;
 	const glm::vec2& GetCursorOffset() const;
@@ -134,6 +124,11 @@ public:
 
 private:
 
+
+
+	template<typename... Args>
+	void ThrowError(const std::string& templateMsg, Args&&... args);
+
 	bool RenderScene(std::string_view sceneName, const std::string& cameraEntityName) const;
 	bool RenderUI(std::string_view interfaceName) const;
 	bool RenderText(const Text& text) const;
@@ -141,12 +136,13 @@ private:
 	void UpdateFrame(unsigned int w, unsigned int h);
 
 	Scene& GetActiveScene() const;
-	GLEnums::CursorMode GetPriorityMode(const std::unordered_set<std::string>& interfaceNames);
 
 	void UpdateInterfaceWidgets();
 
 	bool SelectField(std::string_view interfaceName, std::string_view fieldName, glm::uvec2 cursorPos);
 	bool DeselectField();
+
+	static GLEnums::CursorMode GetPriorityMode(const std::unordered_set<std::string>& interfaceNames);
 
 	FunctionManager Functions;
 
@@ -158,20 +154,14 @@ private:
 	glm::vec3 SelectionColor;
 
 	std::unordered_map<std::string, std::array<float, 9>> Kernels;
-	std::string ActiveKernel;
+	std::optional<std::string> ActiveKernel;
 
-	/*std::unordered_map<std::string, SceneInterfaceBatch> SceneInterfaceBatches;
-	std::string LoadedSceneInterfaceBatch;*/
-
-	std::string ActiveScene;
+	std::optional<std::string> ActiveScene;
 
 	std::unordered_set<std::string> ActiveInterfaces;
 
-	std::vector<DrawElementsIndirectCommand> IndirectCommands;
-	unsigned int BigVAO, BigVBO, BigEBO, BigMBO, IBO;
-
 	VertexGroup FrameGroup;
-	unsigned int/* FrameVAO, FrameVBO, FrameEBO,*/ FBO, RBO, FrameTextureID;
+	unsigned int FBO, RBO, FrameTextureID;
 
 	std::default_random_engine RandomGenerator;
 
@@ -184,7 +174,7 @@ private:
 	glm::vec2 CursorOffset;
 	bool HasMovedMouse;
 
-	std::string ActiveScrollFuncName;
+	std::optional<std::string> ActiveScrollFuncName;
 
 	std::optional<SelectedFieldInfo> FieldSelectionInfo;
 
@@ -192,11 +182,11 @@ private:
 	std::unordered_map<GLEnums::MouseButton, std::string> MouseButtonFuncMaps; // GLFW mouse button to func id
 
 	SetBatch<ResourceType> LoadedResources;
-
-	SystemIDs Systems;
 		
 	inline static std::array<bool, 349> Keys;
 	inline static std::array<bool, 8> Mouse;
 
 	static void RenderScene(const Scene& scene, const Camera& camera);
 };
+
+#include "Application.tpp"

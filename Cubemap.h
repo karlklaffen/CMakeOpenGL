@@ -8,14 +8,13 @@
 #include <iostream>
 
 #include "stb_image.h"
-#include "NotCopyable.h"
+#include "Resource.h"
 #include "VertexHelper.h"
 
-class Cubemap : public NotCopyable {
+class Cubemap : public Resource {
 public:
 	Cubemap(std::filesystem::path dir);
 
-	Cubemap(const Cubemap& original) = default;
 	Cubemap(Cubemap&& original) = default;
 
 	unsigned int GetVAO() const;

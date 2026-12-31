@@ -12,12 +12,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "NotCopyable.h"
+#include "Resource.h"
 
-class Shader : public NotCopyable {
+class Shader : public Resource {
 public:
 	Shader(std::filesystem::path vertexPath, std::filesystem::path fragmentPath);
-	Shader(const Shader& original) = default;
 	Shader(Shader&& original) = default;
 
 	void Activate() const;

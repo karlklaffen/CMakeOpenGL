@@ -11,13 +11,13 @@
 
 #include "Texture.h"
 #include "VertexHelper.h"
-#include "NotCopyable.h"
+#include "Resource.h"
 #include "GLEnums.h"
 #include "Utils.h"
 #include "Text.h"
 #include "VertexGroup.h"
 
-class Interface : public NotCopyable {
+class Interface : public Resource {
 
 public:
 

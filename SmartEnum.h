@@ -8,7 +8,7 @@ enum class TestEnum {
     BANANA
 };
 
-template<typename E>
+template<typename E> requires std::is_enum_v<E>
 class SmartEnum {
 
 public:
