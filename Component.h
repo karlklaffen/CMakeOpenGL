@@ -65,14 +65,9 @@ public:
     // Roll is rotating side-to-side, therefore around z-axis (positive roll is leaning left)
     // Therefore XYZ convention = Pitch, Yaw, Roll
 
-    Transform3D(glm::vec3 translation, glm::quat rotation, glm::vec3 scale)
-        : Translation{ translation }, Rotation{ rotation }, Scale{ scale } {
-        std::cout << "got firs t yaw = " << glm::yaw(rotation) << std::endl;
-    }
-
     // rotation = yaw pitch roll
     Transform3D(glm::vec3 translation, glm::vec3 rotation, glm::vec3 scale)
-        : Transform3D{translation, glm::quat{rotation}, scale} {
+        : Translation{translation}, Pitch{rotation[0]}, Yaw{rotation[1]}, Roll{rotation[2]}, Scale{scale} {
 
     }
 
@@ -84,17 +79,22 @@ public:
         Scale = scale;
     }
 
-    void AddRotation(glm::vec3 pitchYawRoll) {
+    void AddRotation(float pitch, float yaw, float roll, bool constraints = true) {
         // std::cout << "adding pitch " << pitchYawRoll[1] << std::endl;
-        Rotation = Rotation * glm::quat{pitchYawRoll};
+        float pi{glm::pi<float>()};
+        float halfPI{glm::half_pi<float>()};
+
+        float epsilon{0.1f};
+
+        Pitch += pitch;
+        if (constraints)
+            Pitch = std::clamp(Pitch, -halfPI + epsilon, halfPI - epsilon);
+        Yaw = Wrap(Yaw + yaw, -pi, pi);
+        Roll = Wrap(Roll + roll, -pi, pi);
     }
 
     glm::vec3 GetTranslation() const {
         return Translation;
-    }
-
-    glm::quat GetRotation() const {
-        return Rotation;
     }
 
     glm::vec3 GetScale() const {
@@ -102,28 +102,28 @@ public:
     }
 
     float GetYaw() const {
-        return glm::yaw(Rotation);
+        return Yaw;
     }
 
     float GetPitch() const {
-        return glm::pitch(Rotation);
+        return Pitch;
     }
 
     // DONT USE FOR NOW
     float GetRoll() const {
-        return glm::roll(Rotation);
+        return Roll;
     }
 
-    glm::vec3 GetPitchYawRollAngles() const {
-        return glm::eulerAngles(Rotation);
+    glm::vec3 GetPitchYawRoll() const {
+        return glm::vec3{Pitch, Yaw, Roll};
     }
 
     glm::vec3 GetForward() const {
-        return Rotation * GetAbsoluteForward();
+        return GetRotationMat() * glm::vec4{GetAbsoluteForward(), 0.0f};
     }
 
     glm::vec3 GetRight() const {
-        return glm::normalize(glm::cross(GetForward(), GetAbsoluteUp()));
+        return glm::cross(GetForward(), GetAbsoluteUp());
     }
 
     glm::vec3 GetFPSForward() const {
@@ -137,7 +137,7 @@ public:
     }
 
     glm::mat4 GetRotationMat() const {
-        return glm::mat4_cast(Rotation);
+        return glm::yawPitchRoll(Yaw, Pitch, Roll);
     }
 
     glm::mat4 GetViewMat() const {
@@ -148,7 +148,6 @@ public:
     glm::mat4 GetTransformMat() const {
         glm::mat4 mat(1.0f);
         mat = glm::scale(mat, Scale);
-        // mat *= glm::yawPitchRoll(Yaw, Pitch, Roll);
         mat *= GetRotationMat();
         mat = glm::translate(mat, Translation);
         return mat;
@@ -168,8 +167,32 @@ public:
 
 private:
 
+    template<typename T> requires std::is_arithmetic_v<T>
+    T Wrap(T f, T lowerLimit, T upperLimit) {
+        //[-90, 90] to [0, 180]
+        // [50, 100] to [0, 50]
+        float offset = lowerLimit;
+        lowerLimit = 0;
+        upperLimit -= offset;
+        f -= offset;
+
+        if constexpr (std::is_same_v<int, T>)
+            f = f % upperLimit;
+        else if constexpr (std::is_same_v<float, T>)
+            f = std::fmodf(f, upperLimit);
+        else
+            f = std::fmod(f, upperLimit);
+
+        return f + offset;
+
+    }
+
     glm::vec3 Translation;
-    glm::quat Rotation; // quaternion
+
+    float Pitch; // [-180 to 180] (camera = [-90 to 90])
+    float Yaw; // [-180 to 180]
+    float Roll; // [-180 to 180]
+
     glm::vec3 Scale;
 };
 

@@ -144,7 +144,7 @@ void Scene::MoveCameraBasedOnCursor(const std::string& cameraName, double xOffse
 	// else if (newPitch > glm::radians(90.0f))
 	// 	newPitch = glm::radians(89.99f);
 
-	transform.AddRotation(glm::vec3{yOffset, -xOffset, 0});
+	transform.AddRotation(yOffset, -xOffset, 0);
 	std::cout << yOffset << std::endl;
 	// transform.SetRotation(glm::vec3{newYaw, newPitch, 0});
 

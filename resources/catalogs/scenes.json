@@ -17,6 +17,12 @@
                 }
             },
             {
+                "name": "model1",
+                "transform": {
+                    "translation": [20.0, 0.0, 0.0]
+                }
+            },
+            {
                 "name": "light1",
                 "transform": {
                     "translation": [0.0, 0.0, 0.0]
